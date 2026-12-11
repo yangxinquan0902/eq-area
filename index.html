@@ -123,6 +123,14 @@ select option{background:#151226}
 .status{font-size:11.5px;line-height:1.6;padding:10px 12px;border-radius:10px;margin-bottom:18px;background:rgba(255,255,255,.05);border:1px solid var(--bd);color:var(--muted)}
 .status.on{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.1);color:#a5f3fc}
 .status.off{border-color:rgba(236,72,153,.45);background:rgba(236,72,153,.1);color:#fbcfe8}
+.tips{margin:-8px 0 20px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);font-size:12px;color:var(--muted);overflow:hidden}
+.tips summary{cursor:pointer;padding:11px 13px;font-weight:700;color:#d8c7f0;list-style:none;display:flex;align-items:center;gap:6px}
+.tips summary::-webkit-details-marker{display:none}
+.tips summary::after{content:'＋';margin-left:auto;color:var(--muted);font-weight:400}
+.tips[open] summary::after{content:'－'}
+.tips-body{padding:0 13px 12px;line-height:1.75}
+.tips-body p{margin-bottom:6px}
+.tips-body b{color:#f9a8d4}
 .toast{position:fixed;top:22px;left:50%;transform:translate(-50%,-20px);background:rgba(20,18,34,.96);border:1px solid rgba(168,85,247,.45);padding:11px 22px;border-radius:12px;opacity:0;pointer-events:none;transition:.35s;z-index:60;font-size:13px;font-weight:700;box-shadow:0 12px 36px rgba(0,0,0,.5)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .kbd{font-size:11px;color:var(--muted);line-height:1.9}
@@ -212,6 +220,16 @@ select option{background:#151226}
     <button class="pclose" id="panelClose" type="button" aria-label="关闭设置面板">✕</button>
   </div>
   <div class="status" id="cloudStatus">🔍 正在检测神经语音服务…</div>
+  <details class="tips">
+    <summary>💡 音色升级：让 8 个预设都变成原声</summary>
+    <div class="tips-body">
+      <p id="voiceDiag" style="opacity:.9"></p>
+      <p><b>Windows</b>：设置 → 时间和语言 → 语音 → 添加语音 →「中文（简体）自然语音」，装好刷新本页，预设会自动对齐。</p>
+      <p><b>浏览器</b>：用 <b>Microsoft Edge</b> 打开本页，可直接调用系统神经声线。</p>
+      <p><b>iPhone</b>：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载更多声线后刷新。</p>
+      <p><b>桌面完整版</b>：双击「启动朗读服务.bat」（可选），开启 8 种 edge-tts 神经音色。</p>
+    </div>
+  </details>
 
   <div class="sec">
     <h3>音色预设</h3>
@@ -254,14 +272,14 @@ window.GAME_DATA = {"tabs":[{"id":"一句话话术高情商篇","name":"高情�
 'use strict';
 const DATA = window.GAME_DATA;
 const VOICES = [
-  {id:'wenrou',name:'陕西',em:'🍜',voice:'zh-CN-shaanxi-XiaoniNeural',real:'晓妮',pitch:1,rate:0.94,desc:'陕西话女声·默认'},
-  {id:'dongbei',name:'东北',em:'🎭',voice:'zh-CN-liaoning-XiaobeiNeural',real:'晓北',pitch:1.07,rate:1.04,desc:'幽默东北腔'},
-  {id:'yueyu',name:'粤语',em:'🥟',voice:'zh-HK-WanLungNeural',real:'雲龍',pitch:1,rate:0.96,desc:'粤语口音'},
-  {id:'yujie',name:'御姐',em:'👑',voice:'zh-CN-XiaoxiaoNeural',real:'晓晓',pitch:0.9,rate:0.95,desc:'知性女声'},
-  {id:'keai',name:'可爱',em:'🍬',voice:'zh-CN-XiaoyiNeural',real:'晓伊',pitch:1.26,rate:1.06,desc:'甜萌少女'},
-  {id:'zhengtai',name:'正太',em:'🧒',voice:'zh-CN-YunxiaNeural',real:'云夏',pitch:1.14,rate:1.08,desc:'少年男声'},
-  {id:'cixing',name:'磁性',em:'🎙️',voice:'zh-CN-YunyangNeural',real:'云扬',pitch:0.84,rate:0.94,desc:'播音男声'},
-  {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1.1,rate:1.1,desc:'元气少年'}
+  {id:'wenrou',name:'陕西',em:'🍜',voice:'zh-CN-shaanxi-XiaoniNeural',real:'晓妮',pitch:1,rate:0.94,desc:'陕西话女声·默认',match:['xiaoni','shaanxi'],g:'f'},
+  {id:'dongbei',name:'东北',em:'🎭',voice:'zh-CN-liaoning-XiaobeiNeural',real:'晓北',pitch:1.07,rate:1.04,desc:'幽默东北腔',match:['xiaobei','liaoning'],g:'f'},
+  {id:'yueyu',name:'粤语',em:'🥟',voice:'zh-HK-WanLungNeural',real:'雲龍',pitch:1,rate:0.96,desc:'粤语口音',match:['wanlung','hiugaai','sinji','sin-ji'],g:''},
+  {id:'yujie',name:'御姐',em:'👑',voice:'zh-CN-XiaoxiaoNeural',real:'晓晓',pitch:0.9,rate:0.95,desc:'知性女声',match:['xiaoxiao'],g:'f'},
+  {id:'keai',name:'可爱',em:'🍬',voice:'zh-CN-XiaoyiNeural',real:'晓伊',pitch:1.26,rate:1.06,desc:'甜萌少女',match:['xiaoyi','xiaomeng','xiaomo'],g:'f'},
+  {id:'zhengtai',name:'正太',em:'🧒',voice:'zh-CN-YunxiaNeural',real:'云夏',pitch:1.14,rate:1.08,desc:'少年男声',match:['yunxia','yunye'],g:'m'},
+  {id:'cixing',name:'磁性',em:'🎙️',voice:'zh-CN-YunyangNeural',real:'云扬',pitch:0.84,rate:0.94,desc:'播音男声',match:['yunyang','yunjian','yunhao'],g:'m'},
+  {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1.1,rate:1.1,desc:'元气少年',match:['yunxi'],g:'m'}
 ];
 const $ = s => document.querySelector(s);
 const API='http://127.0.0.1:8765';
@@ -298,7 +316,8 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 async function detectCloud(){
   state.cloud=false;
   try{
-    if(location.protocol!=='https:'&&/^https?:/.test(location.protocol)){
+    // https 页面无法访问本地 http 服务（混合内容被拦），跳过探测直接走设备声线
+    if(location.protocol!=='https:'){
       const ctrl=new AbortController();
       const tid=setTimeout(()=>{try{ctrl.abort();}catch(e){}},1600);
       const r=await fetch(API+'/ping',{cache:'no-store',signal:ctrl.signal});
@@ -313,7 +332,7 @@ async function detectCloud(){
 }
 
 /* ---------------- 语音引擎：本地神经语音 / 系统语音双通道 ---------------- */
-let SYS_MAP={},SYS_POOL=[],speakSeq=0,endTimer=null,speechInited=false,audioEl=null,soundWarned=false;
+let SYS_MAP={},SYS_POOL=[],speakSeq=0,endTimer=null,speechInited=false,audioEl=null,soundWarned=false,NATURAL_COUNT=0,SYS_MATCHED=0;
 
 function readVoices(){
   if(!('speechSynthesis' in window))return [];
@@ -331,6 +350,7 @@ function voiceGender(v){
 }
 function buildSysMap(){
   SYS_POOL=readVoices();SYS_MAP={};
+  NATURAL_COUNT=SYS_POOL.filter(isNatural).length;
   if(!SYS_POOL.length)return;
   const used=new Set();
   const pick=(pred,allowUsed)=>{
@@ -341,31 +361,37 @@ function buildSysMap(){
     }
     return null;
   };
-  const hk=v=>/hk|粤|cantonese|wanlung|sin-?ji/i.test((v.lang||'')+' '+(v.name||''));
-  const cn=v=>/cn|cmn|mandarin|中文|普通话/i.test((v.lang||'')+' '+(v.name||'')+' '+(v.voiceURI||''));
-  const f=v=>voiceGender(v)==='f',m=v=>voiceGender(v)==='m';
-  const want={
-    wenrou:v=>cn(v)&&f(v),
-    dongbei:v=>cn(v)&&f(v),
-    yujie:v=>cn(v)&&f(v),
-    keai:v=>cn(v)&&f(v),
-    yueyu:hk,
-    zhengtai:v=>cn(v)&&m(v),
-    cixing:v=>cn(v)&&m(v),
-    huoli:v=>cn(v)&&m(v)
+  const hk=v=>/hk|粤|cantonese|wanlung|hiugaai|sin-?ji/i.test((v.lang||'')+' '+(v.name||''));
+  const cn=v=>/^(zh|cmn)/i.test(v.lang||'')||/chinese|mandarin|中文|普通话|國語/i.test((v.name||'')+' '+(v.voiceURI||''));
+  const g=v=>voiceGender(v);
+  const nameHit=(v,kw)=>{
+    const h=((v.name||'')+' '+(v.voiceURI||'')).toLowerCase();
+    return kw.some(k=>h.includes(k.toLowerCase()));
   };
-  // ① 先保证 8 个预设拿到互不相同的声线（粤语/男声优先，避免被通用女声占满）
+  // ① 先做「精确名对齐」：能按名字找到的，一定优先给对应预设
+  VOICES.forEach(v=>{
+    const kw=(v.match||[]);
+    if(!kw.length)return;
+    const got=pick(x=>nameHit(x,kw),false);
+    if(got)SYS_MAP[v.id]=got;
+  });
+  // ② 名字对不上的，再按语言 + 性别补齐（优先不重复）
   ['yueyu','zhengtai','cixing','huoli','wenrou','dongbei','yujie','keai'].forEach(id=>{
-    const v=pick(want[id],false);if(v)SYS_MAP[id]=v;
-  });
-  // ② 声线不够时，优先复用同性别声线（靠音调/语速区分），而不是硬塞异性声音
-  Object.keys(want).forEach(id=>{
     if(SYS_MAP[id])return;
-    const v=pick(want[id],true)||pick(cn,true)||pick(()=>true,true);
-    if(v)SYS_MAP[id]=v;
+    const meta=VOICES.find(v=>v.id===id);
+    const pref=x=>meta.id==='yueyu'?hk(x):(cn(x)&&(!meta.g||g(x)===meta.g));
+    const got=pick(pref,false)||pick(pref,true)||pick(cn,true)||pick(()=>true,true);
+    if(got)SYS_MAP[id]=got;
   });
+  // ③ 还没有的，复用第一个中文声线
   VOICES.forEach(v=>{if(!SYS_MAP[v.id])SYS_MAP[v.id]=SYS_POOL[0];});
+  SYS_MATCHED=VOICES.filter(v=>{
+    const s=SYS_MAP[v.id];
+    if(!s)return false;
+    return isNatural(s)||(v.match||[]).some(k=>nameHit(s,[k]));
+  }).length;
 }
+function isNatural(v){return /natural|online|neural/i.test((v.name||'')+' '+(v.voiceURI||''));}
 function sysVoiceFor(id){
   const v=SYS_MAP[id];
   if(v)return v;
@@ -416,20 +442,30 @@ function renderVoiceGrid(){
 
 function updateStatus(){
   const el=$('#cloudStatus');if(!el)return;
+  const diag=$('#voiceDiag');
+  if(diag){
+    const names=VOICES.map(v=>{const s=sysVoiceName(v.id);return s?('<b>'+v.name+'</b> '+s):'';}).filter(Boolean);
+    diag.innerHTML=state.cloud?'当前使用本地神经引擎（edge-tts）':(names.length?'当前映射：'+names.join('　'):'正在读取设备声线…');
+  }
   if(state.cloud){
     el.className='status on';
-    el.innerHTML='✅ <b>神经音色已连接</b> · 8 种真实声线可用<br><span style="opacity:.75">双击「启动朗读服务.bat」可保持服务运行</span>';
+    el.innerHTML='✅ <b>神经音色已自动连接</b> · 8 种原始声线全部可用';
     return;
   }
-  el.className='status off';
-  if(IS_TOUCH){
-    el.innerHTML='📱 <b>移动端 · 系统语音模式</b><br><span style="opacity:.85">已识别 <b>'+(SYS_POOL.length||'—')+'</b> 个系统中文声线，8 个预设会映射到这些声线'
-      +(SYS_POOL.length<6?'，并用音调 / 语速做出区分':'')
-      +(IS_IOS?'。<br>iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声':'')
-      +'。<br>想听完整 8 种神经音色，请在电脑上打开本地版。</span>';
-  }else{
-    el.innerHTML='⚠️ <b>未检测到本地语音服务</b><br><span style="opacity:.85">双击目录里的「启动朗读服务.bat」并刷新，即可使用 8 种神经音色。当前使用系统语音（已映射 '+(SYS_POOL.length||'—')+' 个声线）。</span>';
+  if(!SYS_POOL.length){
+    el.className='status';
+    el.innerHTML='🔍 <b>正在加载设备声线…</b><br><span style="opacity:.8">首次打开需要几秒，点一下任意卡片即可开始朗读。</span>';
+    return;
   }
+  if(SYS_MATCHED>=6){
+    el.className='status on';
+    el.innerHTML='✅ <b>已自动启用神经声线</b> · 8 个预设对齐 '+SYS_MATCHED+' 个<br><span style="opacity:.8">无需启动任何服务，点卡片就能听。</span>';
+    return;
+  }
+  el.className='status';
+  el.innerHTML='🔈 <b>已启用设备内置语音</b> · 识别 '+SYS_POOL.length+' 个中文声线（对齐 '+SYS_MATCHED+'/8）'
+    +(IS_IOS?'<br><span style="opacity:.8">iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声。</span>':'')
+    +'<br><span style="opacity:.8">想听到和标签一致的 8 种原声，展开下面的「音色升级」看一下。</span>';
 }
 
 function renderTabs(){
