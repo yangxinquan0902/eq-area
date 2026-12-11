@@ -224,13 +224,11 @@ select option{background:#151226}
   <div class="status" id="cloudStatus">🔍 正在检测神经语音服务…</div>
   <div class="lanbox" id="lanBox"></div>
   <details class="tips">
-    <summary>💡 音色升级：让 8 个预设都变成原声</summary>
+    <summary>🎚 音色详情（自动适配，不用设置）</summary>
     <div class="tips-body">
       <p id="voiceDiag" style="opacity:.9"></p>
-      <p><b>安卓 / 手机</b>：系统通常只自带 1–3 个中文声线。想让手机也听到 8 种原声：在电脑上双击「启动朗读服务.bat」，窗口里会打印一行手机访问地址（形如 <b>http://192.168.x.x:8765/</b>），手机连<b>同一个 Wi-Fi</b> 直接用浏览器打开这个地址即可。</p>
-      <p><b>Windows</b>：设置 → 时间和语言 → 语音 → 添加语音 →「中文（简体）自然语音」，装好刷新本页，预设会自动对齐。</p>
-      <p><b>浏览器</b>：用 <b>Microsoft Edge</b> 打开本页，可直接调用系统神经声线。</p>
-      <p><b>iPhone</b>：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载更多声线后刷新。</p>
+      <p>8 个预设会自动对齐设备里的中文声线；声线不够时自动用音高 / 语速拉开，点开就能听，无需任何操作。</p>
+      <p><b>想要更接近真人？</b>电脑上双击「启动朗读服务.bat」，手机连同一 Wi-Fi 打开窗口里那行地址，即可换成 8 种微软神经原声。</p>
       <p style="margin-top:8px"><button class="mini" id="rescanBtn" type="button">🔄 重新检测音色</button></p>
     </div>
   </details>
@@ -276,13 +274,13 @@ window.GAME_DATA = {"tabs":[{"id":"一句话话术高情商篇","name":"高情�
 'use strict';
 const DATA = window.GAME_DATA;
 const VOICES = [
-  {id:'wenrou',name:'陕西',em:'🍜',voice:'zh-CN-shaanxi-XiaoniNeural',real:'晓妮',pitch:1,rate:0.94,desc:'陕西话女声·默认',match:['xiaoni','shaanxi'],g:'f'},
+  {id:'wenrou',name:'陕西',em:'🍜',voice:'zh-CN-shaanxi-XiaoniNeural',real:'晓妮',pitch:1,rate:0.94,desc:'陕西话女声·默认',match:['xiaoni','shaanxi','tingting','ting-ting','yaoyao'],g:'f'},
   {id:'dongbei',name:'东北',em:'🎭',voice:'zh-CN-liaoning-XiaobeiNeural',real:'晓北',pitch:1.07,rate:1.04,desc:'幽默东北腔',match:['xiaobei','liaoning'],g:'f'},
-  {id:'yueyu',name:'粤语',em:'🥟',voice:'zh-HK-WanLungNeural',real:'雲龍',pitch:1,rate:0.96,desc:'粤语口音',match:['wanlung','hiugaai','sinji','sin-ji'],g:''},
-  {id:'yujie',name:'御姐',em:'👑',voice:'zh-CN-XiaoxiaoNeural',real:'晓晓',pitch:0.9,rate:0.95,desc:'知性女声',match:['xiaoxiao'],g:'f'},
-  {id:'keai',name:'可爱',em:'🍬',voice:'zh-CN-XiaoyiNeural',real:'晓伊',pitch:1.26,rate:1.06,desc:'甜萌少女',match:['xiaoyi','xiaomeng','xiaomo'],g:'f'},
-  {id:'zhengtai',name:'正太',em:'🧒',voice:'zh-CN-YunxiaNeural',real:'云夏',pitch:1.14,rate:1.08,desc:'少年男声',match:['yunxia','yunye'],g:'m'},
-  {id:'cixing',name:'磁性',em:'🎙️',voice:'zh-CN-YunyangNeural',real:'云扬',pitch:0.84,rate:0.94,desc:'播音男声',match:['yunyang','yunjian','yunhao'],g:'m'},
+  {id:'yueyu',name:'粤语',em:'🥟',voice:'zh-HK-WanLungNeural',real:'雲龍',pitch:1,rate:0.96,desc:'粤语口音',match:['wanlung','hiugaai','sinji','sin-ji','cantonese','粤'],g:''},
+  {id:'yujie',name:'御姐',em:'👑',voice:'zh-CN-XiaoxiaoNeural',real:'晓晓',pitch:0.9,rate:0.95,desc:'知性女声',match:['xiaoxiao','meijia','mei-jia','huihui'],g:'f'},
+  {id:'keai',name:'可爱',em:'🍬',voice:'zh-CN-XiaoyiNeural',real:'晓伊',pitch:1.26,rate:1.06,desc:'甜萌少女',match:['xiaoyi','xiaomeng','xiaomo','yu-shu','yushu'],g:'f'},
+  {id:'zhengtai',name:'正太',em:'🧒',voice:'zh-CN-YunxiaNeural',real:'云夏',pitch:1.14,rate:1.08,desc:'少年男声',match:['yunxia','yunye','li-mu','limu','kangkang'],g:'m'},
+  {id:'cixing',name:'磁性',em:'🎙️',voice:'zh-CN-YunyangNeural',real:'云扬',pitch:0.84,rate:0.94,desc:'播音男声',match:['yunyang','yunjian','yunhao','boqin'],g:'m'},
   {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1.1,rate:1.1,desc:'元气少年',match:['yunxi'],g:'m'}
 ];
 const $ = s => document.querySelector(s);
@@ -354,7 +352,13 @@ async function detectCloud(){
 }
 
 /* ---------------- 语音引擎：本地神经语音 / 系统语音双通道 ---------------- */
-let SYS_MAP={},SYS_POOL=[],speakSeq=0,endTimer=null,speechInited=false,audioEl=null,soundWarned=false,NATURAL_COUNT=0,SYS_MATCHED=0;
+let SYS_MAP={},SYS_POOL=[],SYS_COMP={},speakSeq=0,endTimer=null,speechInited=false,audioEl=null,soundWarned=false,NATURAL_COUNT=0,SYS_MATCHED=0;
+const DEAD_KEY='eq_dead_voice_v1';
+let SPEECH_WARMED=false;
+let DEAD={};
+try{DEAD=JSON.parse(localStorage.getItem(DEAD_KEY))||{};}catch(e){DEAD={};}
+const vkey=v=>v?((v.voiceURI||'')+'|'+(v.name||'')):'';
+function saveDead(){try{localStorage.setItem(DEAD_KEY,JSON.stringify(DEAD));}catch(e){}}
 
 function readVoices(){
   if(!('speechSynthesis' in window))return [];
@@ -362,7 +366,7 @@ function readVoices(){
   try{all=speechSynthesis.getVoices()||[];}catch(e){}
   if(!all.length)return [];
   const zh=all.filter(v=>/^(zh|cmn)/i.test(v.lang||'')||/(chinese|中文|普通话|粤语|國語|mandarin)/i.test((v.name||'')+' '+(v.voiceURI||'')));
-  const pool=(zh.length?zh:all).slice();
+  const pool=(zh.length?zh:all).filter(v=>!DEAD[vkey(v)]);
   // 离线声线优先：国内网络下「在线」声线经常拉不到音频，直接无声
   pool.sort((a,b)=>(b.localService?1:0)-(a.localService?1:0));
   return pool;
@@ -373,14 +377,19 @@ function voiceGender(v){
   if(/(female|woman|girl|女|婷|美|佳|舒|怡|慧|芳|丽|娜|雅|萍|萱|晓|小艺|mei|ting|yu-?shu|sin-?ji|huihui|yaoyao|xiao|shushu|hanhan|shelley|sandy|lili|zhiyu|grandma)/.test(s))return 'f';
   return '';
 }
+/* 自动音色分配：
+   ① 能按声线名对上的，直接给对应预设；
+   ② 对不上的按语言 + 性别补齐，优先分配还没被占用的声线；
+   ③ 声线不够时，同一根声线的多个预设用音高 / 语速自动拉开，保证 8 个预设听感互不相同。
+   全程无需用户操作。 */
 function buildSysMap(){
-  SYS_POOL=readVoices();SYS_MAP={};
+  SYS_POOL=readVoices();SYS_MAP={};SYS_COMP={};SYS_MATCHED=0;
   NATURAL_COUNT=SYS_POOL.filter(isNatural).length;
   if(!SYS_POOL.length)return;
   const used=new Set();
   const pick=(pred,allowUsed)=>{
     for(const v of SYS_POOL){
-      const k=v.voiceURI||v.name;
+      const k=vkey(v);
       if(!allowUsed&&used.has(k))continue;
       if(pred(v)){used.add(k);return v;}
     }
@@ -393,14 +402,14 @@ function buildSysMap(){
     const h=((v.name||'')+' '+(v.voiceURI||'')).toLowerCase();
     return kw.some(k=>h.includes(k.toLowerCase()));
   };
-  // ① 先做「精确名对齐」：能按名字找到的，一定优先给对应预设
+  // ① 精确名对齐
   VOICES.forEach(v=>{
     const kw=(v.match||[]);
     if(!kw.length)return;
     const got=pick(x=>nameHit(x,kw),false);
     if(got)SYS_MAP[v.id]=got;
   });
-  // ② 名字对不上的，再按语言 + 性别补齐（优先不重复）
+  // ② 语言 + 性别补齐（不重复占用）
   ['yueyu','zhengtai','cixing','huoli','wenrou','dongbei','yujie','keai'].forEach(id=>{
     if(SYS_MAP[id])return;
     const meta=VOICES.find(v=>v.id===id);
@@ -408,8 +417,24 @@ function buildSysMap(){
     const got=pick(pref,false)||pick(pref,true)||pick(cn,true)||pick(()=>true,true);
     if(got)SYS_MAP[id]=got;
   });
-  // ③ 还没有的，复用第一个中文声线
   VOICES.forEach(v=>{if(!SYS_MAP[v.id])SYS_MAP[v.id]=SYS_POOL[0];});
+  // ③ 同一根声线上的多个预设：按音高排序后铺开到 0.80 ~ 1.32，语速同步微调
+  const groups={};
+  VOICES.forEach(v=>{const k=vkey(SYS_MAP[v.id]);(groups[k]=groups[k]||[]).push(v);});
+  Object.keys(groups).forEach(k=>{
+    const list=groups[k].slice().sort((a,b)=>a.pitch-b.pitch);
+    const n=list.length;
+    if(n<2)return;
+    list.forEach((meta,i)=>{
+      const t=n===1?1:(i/(n-1));
+      const targetPitch=0.80+0.52*t;
+      const targetRate=0.88+0.22*t;
+      SYS_COMP[meta.id]={
+        p:clampNum(targetPitch/meta.pitch,0.62,1.55),
+        r:clampNum(targetRate/meta.rate,0.72,1.32)
+      };
+    });
+  });
   SYS_MATCHED=VOICES.filter(v=>{
     const s=SYS_MAP[v.id];
     if(!s)return false;
@@ -423,10 +448,11 @@ function sysVoiceFor(id){
   const pool=readVoices();
   return pool[0]||null;
 }
+function sysComp(id){return SYS_COMP[id]||{p:1,r:1};}
 function sysVoiceName(id){
   const v=SYS_MAP[id];
   if(!v)return '';
-  return (v.name||'')
+  const name=(v.name||'')
     .replace(/Microsoft\s*/ig,'')
     .replace(/\s*\((natural|online)\)/ig,'')
     .replace(/\s*-\s*(chinese|mandarin).*$/ig,'')
@@ -434,6 +460,9 @@ function sysVoiceName(id){
     .replace(/\s{2,}/g,' ')
     .replace(/\s*\(.*?\)\s*/g,' ')
     .trim();
+  // 系统只给「Chinese」这类泛称时，显示出来反而更乱，直接留空
+  if(!name||/^(chinese|mandarin|中文|普通话|國語|zh([-_].*)?|system.*|default.*)$/i.test(name))return '';
+  return name;
 }
 function refreshSysVoices(){
   buildSysMap();
@@ -491,28 +520,28 @@ function updateStatus(){
   }
   if(state.cloud){
     el.className='status on';
-    el.innerHTML='✅ <b>神经音色已自动连接</b> · 8 种原始声线全部可用';
+    el.innerHTML='🎙 <b>神经原声已就绪</b> · 8 种微软声线，点卡片就能听';
     return;
   }
   if(!SYS_POOL.length){
     el.className='status';
     el.innerHTML=SYS_EMPTY_TIMEOUT
-      ? ('⚠️ <b>没有检测到中文声线</b><br><span style="opacity:.85">'
-         +(IS_ANDROID?'安卓：设置里搜索「文字转语音输出」，选一个语音引擎（如 Google 语音服务 / 讯飞语记）并下载中文语音包。':(IS_IOS?'iPhone：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载一个声线。':'请检查系统是否安装了中文语音。'))
-         +'<br>或让手机连电脑同一 Wi-Fi，打开面板里的局域网地址。</span>')
-      : '🔍 <b>正在加载设备声线…</b><br><span style="opacity:.8">首次打开需要几秒，点一下任意卡片即可开始朗读。</span>';
+      ? ('🎙 <b>这台设备暂时没有中文语音</b><br><span style="opacity:.85">'
+         +(IS_ANDROID?'安卓：设置里搜索「文字转语音输出」，选一个语音引擎并下载中文语音包。':(IS_IOS?'iPhone：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载一个声线。':'请检查系统是否安装了中文语音。'))
+         +'</span>')
+      : '🎙 <b>正在自动适配音色…</b>';
     return;
   }
-  if(SYS_MATCHED>=6){
-    el.className='status on';
-    el.innerHTML='✅ <b>已自动启用神经声线</b> · 8 个预设对齐 '+SYS_MATCHED+' 个<br><span style="opacity:.8">无需启动任何服务，点卡片就能听。</span>';
-    return;
-  }
-  el.className='status';
-  el.innerHTML='🔈 <b>已启用设备内置语音</b> · 识别 '+SYS_POOL.length+' 个中文声线（对齐 '+SYS_MATCHED+'/8）'
-    +(IS_IOS?'<br><span style="opacity:.8">iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声。</span>':'')
-    +(SYS_POOL.length<3?'<br><span style="opacity:.8">设备只有 '+(SYS_POOL.length||0)+' 个中文声线，预设会靠音调 / 语速区分；想听 8 种原声，看下面的「音色升级」（手机走电脑局域网地址即可）。</span>':'<br><span style="opacity:.8">想听到和标签一致的 8 种原声，看下面的「音色升级」。手机同样可以（走电脑局域网地址）。</span>')
-    ;
+  const uniq=new Set(VOICES.map(v=>vkey(SYS_MAP[v.id])+'#'+(SYS_COMP[v.id]?SYS_COMP[v.id].p.toFixed(2)+'/'+SYS_COMP[v.id].r.toFixed(2):'1')).values()).size;
+  const nameMatched=x=>{
+    const h=((x.name||'')+' '+(x.voiceURI||'')).toLowerCase();
+    return VOICES.some(v=>(v.match||[]).some(k=>h.includes(k.toLowerCase())));
+  };
+  const goodUsed=new Set(VOICES.map(v=>SYS_MAP[v.id]).filter(x=>x&&(isNatural(x)||nameMatched(x))).map(vkey)).size;
+  el.className='status on';
+  el.innerHTML='🎙 <b>已自动适配 '+uniq+' 种音色</b><br><span style="opacity:.8">设备声线 '+SYS_POOL.length+' 根'
+    +(goodUsed?' · 其中 '+goodUsed+' 根原声直连':' · 已用音高 / 语速自动区分')
+    +'，点卡片就能听，无需设置</span>';
 }
 
 function renderTabs(){
@@ -718,6 +747,7 @@ function playSystemVoice(text,token,onEnd){
   const synth=window.speechSynthesis;
   const body=text.length>400?text.slice(0,400):text;
   let done=false,started=false,attempt=0,probeTimer=null;
+  const comp=state.cloud?{p:1,r:1}:sysComp(state.voice);
 
   const finish=()=>{
     if(done||token!==speakSeq)return;
@@ -734,16 +764,22 @@ function playSystemVoice(text,token,onEnd){
         try{u.voice=v;if(v.lang)u.lang=v.lang;}catch(e){}
       }
     }
-    u.pitch=clampNum(state.pitch,.3,1.8);
-    u.rate=clampNum(state.rate,.5,2);
+    // 声线不够时由 comp 把音高 / 语速拉开，保证 8 个预设听感不同
+    u.pitch=clampNum(state.pitch*comp.p,.3,1.9);
+    u.rate=clampNum(state.rate*comp.r,.5,2);
     u.volume=1;
-    u.onstart=()=>{started=true;};
+    u.onstart=()=>{started=true;
+      // 有些安卓机要等引擎真正启动后才吐出完整声线清单：首次出声后自动再校准一次
+      if(!SPEECH_WARMED){SPEECH_WARMED=true;setTimeout(refreshSysVoices,400);}
+    };
     u.onend=finish;
     u.onerror=finish;
     return u;
   };
 
+  let lastHadVoice=false;
   const speakNow=(withVoice,delay)=>{
+    lastHadVoice=withVoice;
     const go=()=>{
       if(token!==speakSeq||done)return;
       try{synth.speak(build(withVoice));speechInited=true;}catch(e){finish();}
@@ -755,23 +791,28 @@ function playSystemVoice(text,token,onEnd){
   if(busy){try{synth.cancel();}catch(e){}}
   // 安卓 Chrome 与 iOS 一样：cancel() 后同帧 speak() 会静默，必须错开
   // 但首次点击要留在手势栈内同步触发，否则手机浏览器拒播
-  // 安卓只有 1 个中文声线时，指定 voice 反而是静音高发原因，直接不指定
-  const useVoice=!SYS_VOICE_BUG&&!(IS_ANDROID&&SYS_POOL.length<2);
-  speakNow(useVoice,busy?120:0);
+  speakNow(!SYS_VOICE_BUG,busy?120:0);
 
   const probe=()=>{
     if(token!==speakSeq||done||started)return;
     attempt++;
-    // ① 指定了 voice 却没出声 → 去掉 voice 重读（安卓 Chrome 常见）
-    if(attempt===1&&useVoice){
-      SYS_VOICE_BUG=true;
-      try{synth.cancel();}catch(e){}
-      speakNow(false,160);
+    // ① 指定了声线却不出声：把这根声线标记为不可用并自动换下一根（用户无感）
+    if(attempt===1&&lastHadVoice){
+      const bad=SYS_MAP[state.voice];
+      if(bad){DEAD[vkey(bad)]=1;saveDead();}
+      buildSysMap();renderVoiceGrid();updateStatus();
+      if(SYS_POOL.length&&!SYS_VOICE_BUG){
+        speakNow(true,170);
+      }else{
+        SYS_VOICE_BUG=true;
+        speakNow(false,170);
+      }
       probeTimer=setTimeout(probe,1800);
       return;
     }
-    // ② 仍然没动静 → 清队列后再试一次，仅保留语言
+    // ② 仍然没动静 → 清队列后不指定声线再试一次
     if(attempt<=2){
+      SYS_VOICE_BUG=true;
       try{synth.cancel();}catch(e){}
       speakNow(false,240);
       probeTimer=setTimeout(probe,1900);
@@ -923,9 +964,9 @@ function init(){
   $('#mask').onclick=closePanel;
   const rescan=$('#rescanBtn');
   if(rescan)rescan.onclick=()=>{
-    SYS_VOICE_BUG=false;
+    DEAD={};saveDead();SYS_VOICE_BUG=false;
     buildSysMap();renderVoiceGrid();updateStatus();updatePlayer();
-    toast('已重新检测 · 识别 '+SYS_POOL.length+' 个中文声线');
+    toast('已重新适配 · 设备声线 '+SYS_POOL.length+' 根');
   };
   $('#seqBtn').onclick=startSeq;
   $('#toggleBtn').onclick=toggle;
