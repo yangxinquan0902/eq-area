@@ -227,7 +227,7 @@ select option{background:#151226}
     <summary>💡 音色升级：让 8 个预设都变成原声</summary>
     <div class="tips-body">
       <p id="voiceDiag" style="opacity:.9"></p>
-      <p><b>安卓 / 手机</b>：系统一般只自带 1 个中文声线。在电脑上双击「启动朗读服务.bat」，手机连<b>同一个 Wi-Fi</b>，打开上面的局域网地址，手机上就能听到 8 种原声。</p>
+      <p><b>安卓 / 手机</b>：系统通常只自带 1–3 个中文声线。想让手机也听到 8 种原声：在电脑上双击「启动朗读服务.bat」，窗口里会打印一行手机访问地址（形如 <b>http://192.168.x.x:8765/</b>），手机连<b>同一个 Wi-Fi</b> 直接用浏览器打开这个地址即可。</p>
       <p><b>Windows</b>：设置 → 时间和语言 → 语音 → 添加语音 →「中文（简体）自然语音」，装好刷新本页，预设会自动对齐。</p>
       <p><b>浏览器</b>：用 <b>Microsoft Edge</b> 打开本页，可直接调用系统神经声线。</p>
       <p><b>iPhone</b>：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载更多声线后刷新。</p>
@@ -511,8 +511,8 @@ function updateStatus(){
   el.className='status';
   el.innerHTML='🔈 <b>已启用设备内置语音</b> · 识别 '+SYS_POOL.length+' 个中文声线（对齐 '+SYS_MATCHED+'/8）'
     +(IS_IOS?'<br><span style="opacity:.8">iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声。</span>':'')
-    +(SYS_POOL.length<3?'<br><span style="opacity:.8">设备只有 '+(SYS_POOL.length||0)+' 个中文声线，预设会靠音调 / 语速区分。电脑上双击「启动朗读服务.bat」，手机连同一 Wi-Fi 打开面板里的局域网地址，就能听到 8 种原声。</span>':'')
-    +'<br><span style="opacity:.8">更多办法展开下面的「音色升级」。</span>';
+    +(SYS_POOL.length<3?'<br><span style="opacity:.8">设备只有 '+(SYS_POOL.length||0)+' 个中文声线，预设会靠音调 / 语速区分；想听 8 种原声，看下面的「音色升级」（手机走电脑局域网地址即可）。</span>':'<br><span style="opacity:.8">想听到和标签一致的 8 种原声，看下面的「音色升级」。手机同样可以（走电脑局域网地址）。</span>')
+    ;
 }
 
 function renderTabs(){
