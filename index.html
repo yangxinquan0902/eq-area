@@ -228,7 +228,12 @@ select option{background:#151226}
     <div class="tips-body">
       <p id="voiceDiag" style="opacity:.9"></p>
       <p>8 个预设会自动对齐设备里的中文声线；声线不够时自动用音高 / 语速拉开，点开就能听，无需任何操作。</p>
-      <p><b>想要更接近真人？</b>电脑上双击「启动朗读服务.bat」，手机连同一 Wi-Fi 打开窗口里那行地址，即可换成 8 种微软神经原声。</p>
+      <p><b>手机听到真人级音色？</b>部署好云端语音（Cloudflare Worker，免费）后，把地址填进下面这一栏保存一次，之后所有手机、电脑打开本页都会自动用上 8 种微软神经原声，访客不用做任何操作。</p>
+      <div id="cloudCfg" style="margin:10px 0 6px">
+        <input id="cloudInput" type="url" inputmode="url" placeholder="https://xxx.workers.dev"
+          style="width:100%;box-sizing:border-box;padding:9px 11px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:inherit;font-size:13px;outline:none">
+        <button class="mini" id="cloudSave" type="button" style="margin-top:8px">☁️ 保存并启用云端音色</button>
+      </div>
       <p style="margin-top:8px"><button class="mini" id="rescanBtn" type="button">🔄 重新检测音色</button></p>
     </div>
   </details>
@@ -284,14 +289,28 @@ const VOICES = [
   {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1.1,rate:1.1,desc:'元气少年',match:['yunxi'],g:'m'}
 ];
 const $ = s => document.querySelector(s);
-let API='http://127.0.0.1:8765';   // 本地神经语音服务地址，检测成功后可能改为同源 / 局域网地址
+let API='http://127.0.0.1:8765';   // 当前生效的神经语音服务地址（云端 / 局域网 / 本机）
 let LAN_URLS=[];
+// 云端神经语音（Cloudflare Worker）。填上地址后，手机 / 电脑 / 线上链接都会自动用它，访客无需任何设置。
+// 部署方法见 cloudflare_worker/部署说明.md，把拿到的 https://xxx.workers.dev 填到下面即可。
+const CLOUD_TTS='';
+function cloudBase(){
+  let base='';
+  try{
+    const q=new URLSearchParams(location.search);
+    if(q.get('tts'))base=q.get('tts');
+    else base=localStorage.getItem('eq_tts_endpoint')||'';
+  }catch(e){}
+  if(!base&&typeof window.EQ_TTS==='string')base=window.EQ_TTS;
+  if(!base)base=CLOUD_TTS;
+  return String(base).trim().replace(/\/+$/,'');
+}
 const PAGE_SIZE=12;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
 const IS_TOUCH=/(Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 const clampNum=(n,a,b)=>Math.min(b,Math.max(a,n));
-const state={tab:0,page:1,list:[],idx:-1,playing:false,cont:true,voice:'wenrou',pitch:1,rate:1,voiceURI:'',loop:false,gap:800,auto:true,cloud:false,favs:{}};
+const state={tab:0,page:1,list:[],idx:-1,playing:false,cont:true,voice:'wenrou',pitch:1,rate:1,voiceURI:'',loop:false,gap:800,auto:true,cloud:false,engine:'',favs:{}};
 const SAVE='eq_lab_cfg_v3';
 const FAVKEY='eq_lab_favs_v1';
 let toastTimer,ALL_ITEMS=[];
@@ -319,9 +338,12 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show'
 
 function cloudCands(){
   const c=[];
-  // 手机经「电脑局域网地址」打开本页时，页面与语音服务同源，直接用它
+  // ① 云端（Cloudflare Worker）：任何网络、任何设备都可用，且是 https 页面唯一能用神经原声的路
+  const cloud=cloudBase();
+  if(cloud)c.push(cloud);
+  // ② 手机经「电脑局域网地址」打开本页时，页面与语音服务同源，直接用它
   if(location.protocol==='http:')c.push(location.origin);
-  // file:// 或本地 http 页面再探一次本机端口
+  // ③ file:// 或本地 http 页面再探一次本机端口
   if(location.protocol!=='https:'){
     if(location.origin!=='http://127.0.0.1:8765')c.push('http://127.0.0.1:8765');
     if(location.origin!=='http://localhost:8765')c.push('http://localhost:8765');
@@ -329,17 +351,19 @@ function cloudCands(){
   return c;
 }
 async function detectCloud(){
-  state.cloud=false;LAN_URLS=[];
+  state.cloud=false;LAN_URLS=[];state.engine='';
   for(const base of cloudCands()){
+    const isCloud=base===cloudBase();
     try{
       const ctrl=new AbortController();
-      const tid=setTimeout(()=>{try{ctrl.abort();}catch(e){}},1800);
+      const tid=setTimeout(()=>{try{ctrl.abort();}catch(e){}},isCloud?4000:1800);
       const r=await fetch(base+'/ping',{cache:'no-store',signal:ctrl.signal});
       clearTimeout(tid);
       if(!r.ok)continue;
       const j=await r.json();
       if(j&&j.ok){
         state.cloud=true;API=base;
+        state.engine=isCloud?'cloud':'lan';
         LAN_URLS=Array.isArray(j.lan)?j.lan:[];
         break;
       }
@@ -502,7 +526,9 @@ function updateStatus(){
     const pool=SYS_POOL.slice(0,10).map(v=>((v.name||'').replace(/Microsoft\s*/ig,'').replace(/\s*\(.*?\)\s*/g,' ').trim().slice(0,20))+(v.localService?'（本地）':'（在线）')).join('、');
     let html;
     if(state.cloud){
-      html='当前使用本机神经引擎（edge-tts），8 种声线来自微软，音质与标签完全一致。';
+      html=state.engine==='cloud'
+        ? '当前使用<b>云端神经引擎</b>，8 种声线来自微软，音色与标签完全一致，手机 / 电脑都一样。'
+        : '当前使用<b>本机神经引擎</b>（edge-tts），8 种声线来自微软，音质与标签完全一致。';
     }else{
       html='设备共识别 <b>'+SYS_POOL.length+'</b> 个中文声线；当前映射：'+(mapping.length?mapping.join('　'):'—');
       if(pool)html+='<br>声线清单：'+pool;
@@ -511,7 +537,7 @@ function updateStatus(){
   }
   const lan=$('#lanBox');
   if(lan){
-    if(!IS_TOUCH&&LAN_URLS.length){
+    if(!IS_TOUCH&&LAN_URLS.length&&state.engine!=='cloud'){
       lan.style.display='block';
       lan.innerHTML='📱 <b>手机也想听 8 种原声？</b>手机连同一个 Wi-Fi，浏览器打开：<br>'
         +LAN_URLS.map(u=>'<a href="'+u+'" target="_blank" rel="noreferrer">'+u+'</a>').join('<br>')
@@ -520,7 +546,9 @@ function updateStatus(){
   }
   if(state.cloud){
     el.className='status on';
-    el.innerHTML='🎙 <b>神经原声已就绪</b> · 8 种微软声线，点卡片就能听';
+    el.innerHTML=state.engine==='cloud'
+      ? '🎙 <b>云端神经原声已就绪</b> · 8 种微软声线，手机电脑都能听'
+      : '🎙 <b>神经原声已就绪</b> · 8 种微软声线，点卡片就能听';
     return;
   }
   if(!SYS_POOL.length){
@@ -968,6 +996,18 @@ function init(){
     buildSysMap();renderVoiceGrid();updateStatus();updatePlayer();
     toast('已重新适配 · 设备声线 '+SYS_POOL.length+' 根');
   };
+  const cin=$('#cloudInput'),csave=$('#cloudSave');
+  if(cin){
+    const cur=cloudBase();
+    if(cur)cin.value=cur;
+    if(csave)csave.onclick=()=>{
+      const v=(cin.value||'').trim().replace(/\/+$/,'');
+      if(!/^https?:\/\/[^\s]+$/i.test(v)){toast('请填写以 https:// 开头的完整地址');return;}
+      try{localStorage.setItem('eq_tts_endpoint',v);}catch(e){}
+      toast('云端音色已保存，正在连接…');
+      detectCloud().then(()=>{toast(state.cloud?'✅ 云端音色已启用':'连接失败，请检查地址或稍后再试');});
+    };
+  }
   $('#seqBtn').onclick=startSeq;
   $('#toggleBtn').onclick=toggle;
   $('#prevBtn').onclick=prev;
