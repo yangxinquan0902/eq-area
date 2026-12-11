@@ -123,6 +123,8 @@ select option{background:#151226}
 .status{font-size:11.5px;line-height:1.6;padding:10px 12px;border-radius:10px;margin-bottom:18px;background:rgba(255,255,255,.05);border:1px solid var(--bd);color:var(--muted)}
 .status.on{border-color:rgba(34,211,238,.5);background:rgba(34,211,238,.1);color:#a5f3fc}
 .status.off{border-color:rgba(236,72,153,.45);background:rgba(236,72,153,.1);color:#fbcfe8}
+.lanbox{display:none;font-size:11.5px;line-height:1.65;padding:10px 12px;border-radius:10px;margin:-10px 0 18px;background:rgba(34,211,238,.09);border:1px solid rgba(34,211,238,.35);color:#a5f3fc;word-break:break-all}
+.lanbox a{color:#67e8f9;font-weight:800;text-decoration:none}
 .tips{margin:-8px 0 20px;border:1px solid rgba(255,255,255,.09);border-radius:12px;background:rgba(255,255,255,.035);font-size:12px;color:var(--muted);overflow:hidden}
 .tips summary{cursor:pointer;padding:11px 13px;font-weight:700;color:#d8c7f0;list-style:none;display:flex;align-items:center;gap:6px}
 .tips summary::-webkit-details-marker{display:none}
@@ -220,14 +222,16 @@ select option{background:#151226}
     <button class="pclose" id="panelClose" type="button" aria-label="关闭设置面板">✕</button>
   </div>
   <div class="status" id="cloudStatus">🔍 正在检测神经语音服务…</div>
+  <div class="lanbox" id="lanBox"></div>
   <details class="tips">
     <summary>💡 音色升级：让 8 个预设都变成原声</summary>
     <div class="tips-body">
       <p id="voiceDiag" style="opacity:.9"></p>
+      <p><b>安卓 / 手机</b>：系统一般只自带 1 个中文声线。在电脑上双击「启动朗读服务.bat」，手机连<b>同一个 Wi-Fi</b>，打开上面的局域网地址，手机上就能听到 8 种原声。</p>
       <p><b>Windows</b>：设置 → 时间和语言 → 语音 → 添加语音 →「中文（简体）自然语音」，装好刷新本页，预设会自动对齐。</p>
       <p><b>浏览器</b>：用 <b>Microsoft Edge</b> 打开本页，可直接调用系统神经声线。</p>
       <p><b>iPhone</b>：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载更多声线后刷新。</p>
-      <p><b>桌面完整版</b>：双击「启动朗读服务.bat」（可选），开启 8 种 edge-tts 神经音色。</p>
+      <p style="margin-top:8px"><button class="mini" id="rescanBtn" type="button">🔄 重新检测音色</button></p>
     </div>
   </details>
 
@@ -282,9 +286,11 @@ const VOICES = [
   {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1.1,rate:1.1,desc:'元气少年',match:['yunxi'],g:'m'}
 ];
 const $ = s => document.querySelector(s);
-const API='http://127.0.0.1:8765';
+let API='http://127.0.0.1:8765';   // 本地神经语音服务地址，检测成功后可能改为同源 / 局域网地址
+let LAN_URLS=[];
 const PAGE_SIZE=12;
 const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_ANDROID=/Android/i.test(navigator.userAgent);
 const IS_TOUCH=/(Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 const clampNum=(n,a,b)=>Math.min(b,Math.max(a,n));
 const state={tab:0,page:1,list:[],idx:-1,playing:false,cont:true,voice:'wenrou',pitch:1,rate:1,voiceURI:'',loop:false,gap:800,auto:true,cloud:false,favs:{}};
@@ -313,18 +319,34 @@ function shuffleAll(){
 
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
 
+function cloudCands(){
+  const c=[];
+  // 手机经「电脑局域网地址」打开本页时，页面与语音服务同源，直接用它
+  if(location.protocol==='http:')c.push(location.origin);
+  // file:// 或本地 http 页面再探一次本机端口
+  if(location.protocol!=='https:'){
+    if(location.origin!=='http://127.0.0.1:8765')c.push('http://127.0.0.1:8765');
+    if(location.origin!=='http://localhost:8765')c.push('http://localhost:8765');
+  }
+  return c;
+}
 async function detectCloud(){
-  state.cloud=false;
-  try{
-    // https 页面无法访问本地 http 服务（混合内容被拦），跳过探测直接走设备声线
-    if(location.protocol!=='https:'){
+  state.cloud=false;LAN_URLS=[];
+  for(const base of cloudCands()){
+    try{
       const ctrl=new AbortController();
-      const tid=setTimeout(()=>{try{ctrl.abort();}catch(e){}},1600);
-      const r=await fetch(API+'/ping',{cache:'no-store',signal:ctrl.signal});
+      const tid=setTimeout(()=>{try{ctrl.abort();}catch(e){}},1800);
+      const r=await fetch(base+'/ping',{cache:'no-store',signal:ctrl.signal});
       clearTimeout(tid);
-      if(r.ok){const j=await r.json();state.cloud=!!j.ok;}
-    }
-  }catch(e){state.cloud=false;}
+      if(!r.ok)continue;
+      const j=await r.json();
+      if(j&&j.ok){
+        state.cloud=true;API=base;
+        LAN_URLS=Array.isArray(j.lan)?j.lan:[];
+        break;
+      }
+    }catch(e){/* 下一个候选 */}
+  }
   renderVoiceGrid();
   updateStatus();
   if(state.cloud)prefetchPage();
@@ -340,7 +362,10 @@ function readVoices(){
   try{all=speechSynthesis.getVoices()||[];}catch(e){}
   if(!all.length)return [];
   const zh=all.filter(v=>/^(zh|cmn)/i.test(v.lang||'')||/(chinese|中文|普通话|粤语|國語|mandarin)/i.test((v.name||'')+' '+(v.voiceURI||'')));
-  return zh.length?zh:all;
+  const pool=(zh.length?zh:all).slice();
+  // 离线声线优先：国内网络下「在线」声线经常拉不到音频，直接无声
+  pool.sort((a,b)=>(b.localService?1:0)-(a.localService?1:0));
+  return pool;
 }
 function voiceGender(v){
   const s=((v.name||'')+' '+(v.voiceURI||'')).toLowerCase();
@@ -444,8 +469,25 @@ function updateStatus(){
   const el=$('#cloudStatus');if(!el)return;
   const diag=$('#voiceDiag');
   if(diag){
-    const names=VOICES.map(v=>{const s=sysVoiceName(v.id);return s?('<b>'+v.name+'</b> '+s):'';}).filter(Boolean);
-    diag.innerHTML=state.cloud?'当前使用本地神经引擎（edge-tts）':(names.length?'当前映射：'+names.join('　'):'正在读取设备声线…');
+    const mapping=VOICES.map(v=>{const s=sysVoiceName(v.id);return s?('<b>'+v.name+'</b> '+s):'';}).filter(Boolean);
+    const pool=SYS_POOL.slice(0,10).map(v=>((v.name||'').replace(/Microsoft\s*/ig,'').replace(/\s*\(.*?\)\s*/g,' ').trim().slice(0,20))+(v.localService?'（本地）':'（在线）')).join('、');
+    let html;
+    if(state.cloud){
+      html='当前使用本机神经引擎（edge-tts），8 种声线来自微软，音质与标签完全一致。';
+    }else{
+      html='设备共识别 <b>'+SYS_POOL.length+'</b> 个中文声线；当前映射：'+(mapping.length?mapping.join('　'):'—');
+      if(pool)html+='<br>声线清单：'+pool;
+    }
+    diag.innerHTML=html;
+  }
+  const lan=$('#lanBox');
+  if(lan){
+    if(!IS_TOUCH&&LAN_URLS.length){
+      lan.style.display='block';
+      lan.innerHTML='📱 <b>手机也想听 8 种原声？</b>手机连同一个 Wi-Fi，浏览器打开：<br>'
+        +LAN_URLS.map(u=>'<a href="'+u+'" target="_blank" rel="noreferrer">'+u+'</a>').join('<br>')
+        +'<br><span style="opacity:.72">电脑上这个窗口别关，关掉手机就退回系统语音。</span>';
+    }else{lan.style.display='none';}
   }
   if(state.cloud){
     el.className='status on';
@@ -454,7 +496,11 @@ function updateStatus(){
   }
   if(!SYS_POOL.length){
     el.className='status';
-    el.innerHTML='🔍 <b>正在加载设备声线…</b><br><span style="opacity:.8">首次打开需要几秒，点一下任意卡片即可开始朗读。</span>';
+    el.innerHTML=SYS_EMPTY_TIMEOUT
+      ? ('⚠️ <b>没有检测到中文声线</b><br><span style="opacity:.85">'
+         +(IS_ANDROID?'安卓：设置里搜索「文字转语音输出」，选一个语音引擎（如 Google 语音服务 / 讯飞语记）并下载中文语音包。':(IS_IOS?'iPhone：设置 → 辅助功能 → 朗读内容 → 声音 → 中文，下载一个声线。':'请检查系统是否安装了中文语音。'))
+         +'<br>或让手机连电脑同一 Wi-Fi，打开面板里的局域网地址。</span>')
+      : '🔍 <b>正在加载设备声线…</b><br><span style="opacity:.8">首次打开需要几秒，点一下任意卡片即可开始朗读。</span>';
     return;
   }
   if(SYS_MATCHED>=6){
@@ -465,7 +511,8 @@ function updateStatus(){
   el.className='status';
   el.innerHTML='🔈 <b>已启用设备内置语音</b> · 识别 '+SYS_POOL.length+' 个中文声线（对齐 '+SYS_MATCHED+'/8）'
     +(IS_IOS?'<br><span style="opacity:.8">iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声。</span>':'')
-    +'<br><span style="opacity:.8">想听到和标签一致的 8 种原声，展开下面的「音色升级」看一下。</span>';
+    +(SYS_POOL.length<3?'<br><span style="opacity:.8">设备只有 '+(SYS_POOL.length||0)+' 个中文声线，预设会靠音调 / 语速区分。电脑上双击「启动朗读服务.bat」，手机连同一 Wi-Fi 打开面板里的局域网地址，就能听到 8 种原声。</span>':'')
+    +'<br><span style="opacity:.8">更多办法展开下面的「音色升级」。</span>';
 }
 
 function renderTabs(){
@@ -652,6 +699,15 @@ function playLocalAudio(text,token,onEnd){
   updatePlayer();
 }
 
+let SYS_VOICE_BUG=false;   // 该设备给 utterance 指定 voice 后会静音（安卓 Chrome 已知问题）
+let SYS_EMPTY_TIMEOUT=false;
+
+function silentHint(){
+  if(IS_IOS)return '没有声音？请关掉 iPhone 左侧静音键再试';
+  if(IS_ANDROID)return '没有声音？设置里搜索「文字转语音」，装一个中文语音引擎再试';
+  return '没有声音？请检查系统音量，或换 Chrome / Edge 打开';
+}
+
 function playSystemVoice(text,token,onEnd){
   if(!('speechSynthesis' in window)){
     toast('当前浏览器不支持语音朗读');
@@ -660,36 +716,77 @@ function playSystemVoice(text,token,onEnd){
   }
   stopAudioOnly();
   const synth=window.speechSynthesis;
-  const u=new SpeechSynthesisUtterance(text.length>400?text.slice(0,400):text);
-  const v=sysVoiceFor(state.voice);
-  if(v){
-    try{u.voice=v;u.lang=v.lang||'zh-CN';}
-    catch(e){try{u.lang=v.lang||'zh-CN';}catch(_){}}
-  }else{u.lang='zh-CN';}
-  u.pitch=clampNum(state.pitch,.3,1.8);
-  u.rate=clampNum(state.rate,.5,2);
-  u.volume=1;
-  let done=false;
-  const finish=()=>{if(done||token!==speakSeq)return;done=true;clearTimeout(endTimer);if(onEnd)onEnd();};
-  u.onend=finish;u.onerror=finish;
-  // iOS Safari：cancel() 与 speak() 同帧执行会静音，必须错开；首次朗读保持在手势栈内同步触发
+  const body=text.length>400?text.slice(0,400):text;
+  let done=false,started=false,attempt=0,probeTimer=null;
+
+  const finish=()=>{
+    if(done||token!==speakSeq)return;
+    done=true;clearTimeout(endTimer);clearTimeout(probeTimer);
+    if(onEnd)onEnd();
+  };
+
+  const build=(withVoice)=>{
+    const u=new SpeechSynthesisUtterance(body);
+    u.lang='zh-CN';
+    if(withVoice){
+      const v=sysVoiceFor(state.voice);
+      if(v){
+        try{u.voice=v;if(v.lang)u.lang=v.lang;}catch(e){}
+      }
+    }
+    u.pitch=clampNum(state.pitch,.3,1.8);
+    u.rate=clampNum(state.rate,.5,2);
+    u.volume=1;
+    u.onstart=()=>{started=true;};
+    u.onend=finish;
+    u.onerror=finish;
+    return u;
+  };
+
+  const speakNow=(withVoice,delay)=>{
+    const go=()=>{
+      if(token!==speakSeq||done)return;
+      try{synth.speak(build(withVoice));speechInited=true;}catch(e){finish();}
+    };
+    if(delay)setTimeout(go,delay);else go();
+  };
+
   const busy=speechInited||synth.speaking||synth.pending;
   if(busy){try{synth.cancel();}catch(e){}}
-  const fire=()=>{
-    if(token!==speakSeq)return;
-    try{synth.speak(u);speechInited=true;}catch(e){finish();}
+  // 安卓 Chrome 与 iOS 一样：cancel() 后同帧 speak() 会静默，必须错开
+  // 但首次点击要留在手势栈内同步触发，否则手机浏览器拒播
+  // 安卓只有 1 个中文声线时，指定 voice 反而是静音高发原因，直接不指定
+  const useVoice=!SYS_VOICE_BUG&&!(IS_ANDROID&&SYS_POOL.length<2);
+  speakNow(useVoice,busy?120:0);
+
+  const probe=()=>{
+    if(token!==speakSeq||done||started)return;
+    attempt++;
+    // ① 指定了 voice 却没出声 → 去掉 voice 重读（安卓 Chrome 常见）
+    if(attempt===1&&useVoice){
+      SYS_VOICE_BUG=true;
+      try{synth.cancel();}catch(e){}
+      speakNow(false,160);
+      probeTimer=setTimeout(probe,1800);
+      return;
+    }
+    // ② 仍然没动静 → 清队列后再试一次，仅保留语言
+    if(attempt<=2){
+      try{synth.cancel();}catch(e){}
+      speakNow(false,240);
+      probeTimer=setTimeout(probe,1900);
+      return;
+    }
+    // ③ 彻底静默：给出可操作提示并放行队列，避免流程卡死
+    if(!soundWarned){soundWarned=true;toast(silentHint());}
+    finish();
   };
-  if(busy&&IS_IOS)setTimeout(fire,90);else fire();
-  // 一些手机 WebView 里系统语音会“静默失败”，给一次明确提示，避免以为功能坏了
-  setTimeout(function(){
-    if(token!==speakSeq||done)return;
-    if(synth.speaking||synth.pending||soundWarned)return;
-    soundWarned=true;
-    toast(IS_IOS?'没有声音？请关掉 iPhone 左侧静音键再试':'没有声音？请检查媒体音量，或用 Chrome / Safari 打开');
-  },1500);
+  probeTimer=setTimeout(probe,1700);
+
   const est=Math.max(6500,text.length*340/clampNum(state.rate,.5,2)+4500);
   endTimer=setTimeout(function check(){
-    if(token!==speakSeq)return;
+    if(token!==speakSeq||done)return;
+    if(!started){endTimer=setTimeout(check,1500);return;}
     if(synth.speaking||synth.pending){endTimer=setTimeout(check,Math.min(est,8000));return;}
     finish();
   },est);
@@ -807,6 +904,8 @@ function init(){
     setTimeout(refreshSysVoices,2200);
   }
   detectCloud();
+  // 4 秒还读不到声线，多半是设备没装中文语音引擎，给出可操作提示
+  setTimeout(()=>{if(!SYS_POOL.length){SYS_EMPTY_TIMEOUT=true;buildSysMap();updateStatus();}},4200);
   $('#rate').oninput=e=>{state.rate=+e.target.value;$('#rateVal').textContent=state.rate.toFixed(2)+'×';saveCfg();updatePlayer();schedulePrefetch();};
   $('#pitch').oninput=e=>{state.pitch=+e.target.value;$('#pitchVal').textContent=state.pitch.toFixed(2);saveCfg();schedulePrefetch();};
   $('#gap').oninput=e=>{state.gap=+e.target.value;$('#gapVal').textContent=state.gap+'ms';saveCfg();};
@@ -822,6 +921,12 @@ function init(){
   $('#cfgBtn').onclick=openPanel;
   $('#panelClose').onclick=closePanel;
   $('#mask').onclick=closePanel;
+  const rescan=$('#rescanBtn');
+  if(rescan)rescan.onclick=()=>{
+    SYS_VOICE_BUG=false;
+    buildSysMap();renderVoiceGrid();updateStatus();updatePlayer();
+    toast('已重新检测 · 识别 '+SYS_POOL.length+' 个中文声线');
+  };
   $('#seqBtn').onclick=startSeq;
   $('#toggleBtn').onclick=toggle;
   $('#prevBtn').onclick=prev;
