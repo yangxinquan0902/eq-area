@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>高情商修炼场 · EQ LAB</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 :root{--bg:#07060f;--txt:#eceaf5;--muted:#8d89a5;--c1:#a855f7;--c2:#ec4899;--c3:#22d3ee;--card:rgba(255,255,255,.045);--bd:rgba(255,255,255,.09)}
@@ -353,8 +354,10 @@ function buildSysMap(){
     cixing:v=>cn(v)&&m(v),
     huoli:v=>cn(v)&&m(v)
   };
-  // ① 先保证 8 个预设拿到互不相同的声线
-  Object.keys(want).forEach(id=>{const v=pick(want[id],false);if(v)SYS_MAP[id]=v;});
+  // ① 先保证 8 个预设拿到互不相同的声线（粤语/男声优先，避免被通用女声占满）
+  ['yueyu','zhengtai','cixing','huoli','wenrou','dongbei','yujie','keai'].forEach(id=>{
+    const v=pick(want[id],false);if(v)SYS_MAP[id]=v;
+  });
   // ② 声线不够时，优先复用同性别声线（靠音调/语速区分），而不是硬塞异性声音
   Object.keys(want).forEach(id=>{
     if(SYS_MAP[id])return;
@@ -420,7 +423,8 @@ function updateStatus(){
   }
   el.className='status off';
   if(IS_TOUCH){
-    el.innerHTML='📱 <b>移动端 · 系统语音模式</b><br><span style="opacity:.85">已识别 <b>'+(SYS_POOL.length||'—')+'</b> 个系统中文声线，8 个预设会映射到不同声线'
+    el.innerHTML='📱 <b>移动端 · 系统语音模式</b><br><span style="opacity:.85">已识别 <b>'+(SYS_POOL.length||'—')+'</b> 个系统中文声线，8 个预设会映射到这些声线'
+      +(SYS_POOL.length<6?'，并用音调 / 语速做出区分':'')
       +(IS_IOS?'。<br>iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声':'')
       +'。<br>想听完整 8 种神经音色，请在电脑上打开本地版。</span>';
   }else{
