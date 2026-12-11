@@ -17,12 +17,14 @@ body{background:var(--bg);color:var(--txt);font-family:"PingFang SC","Microsoft 
 @keyframes drift{to{transform:translate(70px,-50px) scale(1.18)}}
 .app{position:relative;z-index:1;max-width:1260px;margin:0 auto;padding:28px 24px 150px}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:15px}
+.brand{display:flex;align-items:center;gap:15px;min-width:0}
+.brand>div{min-width:0}
+.s-short{display:none}
 .logo{width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,var(--c1),var(--c2));display:grid;place-items:center;font-size:27px;box-shadow:0 0 32px rgba(168,85,247,.5);animation:logoPulse 3s ease-in-out infinite;flex:none}
 @keyframes logoPulse{50%{box-shadow:0 0 55px rgba(236,72,153,.7);transform:rotate(7deg)}}
 .brand h1{font-size:27px;font-weight:900;letter-spacing:1px;background:linear-gradient(90deg,#fff,#c4b5fd 40%,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand p{color:var(--muted);font-size:12px;margin-top:5px;letter-spacing:2.4px}
-.hdr-right{display:flex;gap:10px;align-items:center}
+.hdr-right{display:flex;gap:10px;align-items:center;margin-left:auto;flex:0 0 auto}
 .btn{border:1px solid var(--bd);background:rgba(255,255,255,.05);color:var(--txt);border-radius:12px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;transition:.25s;display:inline-flex;align-items:center;gap:7px;backdrop-filter:blur(10px)}
 .btn:hover{border-color:rgba(168,85,247,.65);background:rgba(168,85,247,.14);transform:translateY(-2px);box-shadow:0 8px 24px rgba(168,85,247,.2)}
 .btn.primary{background:linear-gradient(135deg,var(--c1),var(--c2));border-color:transparent;box-shadow:0 8px 26px rgba(236,72,153,.32)}
@@ -86,12 +88,17 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;ma
 .pinfo .sub{font-size:11px;color:var(--muted);margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
 .pinfo .sub span{white-space:nowrap}
 .tag{color:#f9a8d4}
-.panel{position:fixed;top:0;right:0;height:100%;width:min(410px,100%);background:rgba(12,10,22,.96);border-left:1px solid rgba(255,255,255,.13);transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:40;overflow-y:auto;padding:26px 24px 60px;backdrop-filter:blur(30px)}
+.panel{position:fixed;top:0;right:0;height:100%;width:min(410px,100%);background:rgba(12,10,22,.96);border-left:1px solid rgba(255,255,255,.13);transform:translateX(105%);transition:transform .5s cubic-bezier(.2,.8,.2,1);z-index:40;overflow-y:auto;padding:0 24px 60px;backdrop-filter:blur(30px)}
 .panel.open{transform:none}
 .mask{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:.4s;z-index:30}
 .mask.show{opacity:1;pointer-events:auto}
 .panel h2{font-size:20px;font-weight:900;margin-bottom:4px;background:linear-gradient(90deg,#fff,#f9a8d4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.panel .pdesc{font-size:12px;color:var(--muted);margin-bottom:22px}
+.panel .pdesc{font-size:12px;color:var(--muted);margin-bottom:0}
+.phead{position:sticky;top:0;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 -24px 18px;padding:22px 24px 14px;background:#0c0a16;border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 10px 22px rgba(7,6,15,.35)}
+.ptitle{min-width:0}
+.pclose{flex:none;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:.25s}
+.pclose:hover,.pclose:active{background:rgba(236,72,153,.28);border-color:rgba(236,72,153,.65);color:#fff;transform:rotate(90deg)}
+body.lock{overflow:hidden}
 .sec{margin-bottom:24px}
 .sec h3{font-size:12px;color:var(--muted);letter-spacing:2px;margin-bottom:12px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 .sec h3::before{content:'';width:3px;height:13px;border-radius:2px;background:linear-gradient(var(--c1),var(--c2))}
@@ -101,7 +108,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;ma
 .voice.on{border-color:var(--c2);background:linear-gradient(135deg,rgba(168,85,247,.24),rgba(236,72,153,.15));box-shadow:0 0 22px rgba(236,72,153,.22)}
 .voice .em{font-size:25px;display:block;margin-bottom:5px;line-height:1}
 .voice .nm{font-size:14px;font-weight:800}
-.voice .ds{font-size:10.5px;color:var(--muted);margin-top:3px}
+.voice .ds{font-size:10.5px;color:var(--muted);margin-top:3px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.8em}
 .row{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:8px}
 .row b{color:#f9a8d4;font-variant-numeric:tabular-nums}
 input[type=range]{width:100%;accent-color:var(--c1);cursor:pointer;margin-bottom:16px}
@@ -120,16 +127,45 @@ select option{background:#151226}
 .kbd{font-size:11px;color:var(--muted);line-height:1.9}
 .kbd kbd{background:rgba(255,255,255,.09);border:1px solid var(--bd);border-radius:5px;padding:1px 6px;font-size:11px;color:#ddd6fe}
 @media(max-width:700px){
- .app{padding:18px 14px 160px}
- .brand h1{font-size:21px}
- .logo{width:46px;height:46px;font-size:23px}
- .grid{grid-template-columns:1fr}
- .group-title{font-size:16px}
- .player{gap:8px;padding:10px 12px 12px;bottom:10px}
+ .app{padding:14px 14px calc(152px + env(safe-area-inset-bottom))}
+ header{gap:10px;margin-bottom:16px}
+ .brand{flex:1 1 auto;min-width:0;gap:11px}
+ .brand h1{font-size:20px;letter-spacing:.5px}
+ .brand p{font-size:10.5px;letter-spacing:1.2px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .s-long{display:none}.s-short{display:inline}
+ .logo{width:44px;height:44px;font-size:21px;border-radius:14px}
+ .hdr-right{margin-left:auto;gap:8px}
+ .hdr-right .btn{padding:9px 12px;font-size:12.5px;border-radius:11px;white-space:nowrap}
+ .hdr-right .btn.icon{padding:9px 11px}
+ .tabs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;gap:9px;margin:0 -14px 4px;padding:2px 14px 8px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+ .tabs::-webkit-scrollbar{display:none;height:0}
+ .tab{flex:0 0 auto;scroll-snap-align:start;padding:10px 15px;font-size:13.5px;border-radius:13px;white-space:nowrap}
+ .tab .badge{font-size:10.5px;padding:2px 7px}
+ .hint{font-size:11.5px;line-height:1.7;margin:10px 2px 16px}
+ .grid{grid-template-columns:1fr;gap:12px}
+ .group-title{font-size:16px;margin:24px 0 12px}
+ .card{padding:16px 16px 13px;border-radius:16px}
+ .scene{font-size:14px;padding-right:38px}
+ .answer{font-size:15.5px}
+ .card.rt .answer{font-size:16.5px}
+ .player{gap:8px;padding:10px 12px 12px;bottom:calc(10px + env(safe-area-inset-bottom))}
  .pbtn{width:34px;height:34px}.pbtn.main{width:42px;height:42px}
- .pinfo .sub span:nth-child(2){display:none}
- .tab{padding:11px 15px;font-size:13px}
+ .pinfo .sub span:nth-child(2),.pinfo .sub span:nth-child(3){display:none}
+ .panel{width:100%;padding:0 18px calc(50px + env(safe-area-inset-bottom))}
+ .phead{margin:0 -18px 16px;padding:16px 18px 12px}
+ .panel h2{font-size:19px}
+ .voice-grid{gap:9px}
+ .voice{padding:12px 6px}
+ .voice .em{font-size:22px}
+ .voice .nm{font-size:13.5px}
+ .toast{top:auto;bottom:96px;max-width:calc(100% - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 }
+@media(max-width:360px){
+ .brand p{display:none}
+ .hdr-right .btn.seq{padding:8px 10px;font-size:12px}
+ .pbtn{width:32px;height:32px}.pbtn.main{width:40px;height:40px}
+}
+.btn,.tab,.card,.voice,.mini,.pbtn,.pclose{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
@@ -140,7 +176,7 @@ select option{background:#151226}
   <header>
     <div class="brand">
       <div class="logo">✨</div>
-      <div><h1>高情商修炼场</h1><p>EQ LAB · 边干活边听 · 开口就是名场面</p></div>
+      <div><h1>高情商修炼场</h1><p><span class="s-long">EQ LAB · 边干活边听 · 开口就是名场面</span><span class="s-short">EQ LAB · 边干活边听</span></p></div>
     </div>
     <div class="hdr-right">
       <button class="btn seq" id="seqBtn">▶️ 依次朗读</button>
@@ -167,8 +203,13 @@ select option{background:#151226}
 
 <div class="mask" id="mask"></div>
 <aside class="panel" id="panel">
-  <h2>声效控制台</h2>
-  <div class="pdesc">挑一个你喜欢的声线，边干活边磨耳朵</div>
+  <div class="phead">
+    <div class="ptitle">
+      <h2>声效控制台</h2>
+      <div class="pdesc">挑一个你喜欢的声线，边干活边磨耳朵</div>
+    </div>
+    <button class="pclose" id="panelClose" type="button" aria-label="关闭设置面板">✕</button>
+  </div>
   <div class="status" id="cloudStatus">🔍 正在检测神经语音服务…</div>
 
   <div class="sec">
@@ -213,17 +254,20 @@ window.GAME_DATA = {"tabs":[{"id":"一句话话术高情商篇","name":"高情�
 const DATA = window.GAME_DATA;
 const VOICES = [
   {id:'wenrou',name:'陕西',em:'🍜',voice:'zh-CN-shaanxi-XiaoniNeural',real:'晓妮',pitch:1,rate:0.94,desc:'陕西话女声·默认'},
-  {id:'dongbei',name:'东北',em:'🎭',voice:'zh-CN-liaoning-XiaobeiNeural',real:'晓北',pitch:1,rate:1.04,desc:'幽默东北腔'},
-  {id:'yueyu',name:'粤语',em:'🥟',voice:'zh-HK-WanLungNeural',real:'雲龍',pitch:1,rate:0.96,desc:'粤语男声'},
-  {id:'yujie',name:'御姐',em:'👑',voice:'zh-CN-XiaoxiaoNeural',real:'晓晓',pitch:1,rate:0.96,desc:'知性女声'},
-  {id:'keai',name:'可爱',em:'🍬',voice:'zh-CN-XiaoyiNeural',real:'晓伊',pitch:1,rate:1.06,desc:'甜萌少女'},
-  {id:'zhengtai',name:'正太',em:'🧒',voice:'zh-CN-YunxiaNeural',real:'云夏',pitch:1,rate:1.08,desc:'少年男声'},
-  {id:'cixing',name:'磁性',em:'🎙️',voice:'zh-CN-YunyangNeural',real:'云扬',pitch:1,rate:0.94,desc:'播音男声'},
-  {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1,rate:1.1,desc:'元气少年'}
+  {id:'dongbei',name:'东北',em:'🎭',voice:'zh-CN-liaoning-XiaobeiNeural',real:'晓北',pitch:1.07,rate:1.04,desc:'幽默东北腔'},
+  {id:'yueyu',name:'粤语',em:'🥟',voice:'zh-HK-WanLungNeural',real:'雲龍',pitch:1,rate:0.96,desc:'粤语口音'},
+  {id:'yujie',name:'御姐',em:'👑',voice:'zh-CN-XiaoxiaoNeural',real:'晓晓',pitch:0.9,rate:0.95,desc:'知性女声'},
+  {id:'keai',name:'可爱',em:'🍬',voice:'zh-CN-XiaoyiNeural',real:'晓伊',pitch:1.26,rate:1.06,desc:'甜萌少女'},
+  {id:'zhengtai',name:'正太',em:'🧒',voice:'zh-CN-YunxiaNeural',real:'云夏',pitch:1.14,rate:1.08,desc:'少年男声'},
+  {id:'cixing',name:'磁性',em:'🎙️',voice:'zh-CN-YunyangNeural',real:'云扬',pitch:0.84,rate:0.94,desc:'播音男声'},
+  {id:'huoli',name:'活力',em:'⚡',voice:'zh-CN-YunxiNeural',real:'云希',pitch:1.1,rate:1.1,desc:'元气少年'}
 ];
 const $ = s => document.querySelector(s);
 const API='http://127.0.0.1:8765';
 const PAGE_SIZE=12;
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_TOUCH=/(Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
+const clampNum=(n,a,b)=>Math.min(b,Math.max(a,n));
 const state={tab:0,page:1,list:[],idx:-1,playing:false,cont:true,voice:'wenrou',pitch:1,rate:1,voiceURI:'',loop:false,gap:800,auto:true,cloud:false,favs:{}};
 const SAVE='eq_lab_cfg_v3';
 const FAVKEY='eq_lab_favs_v1';
@@ -251,43 +295,137 @@ function shuffleAll(){
 function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
 
 async function detectCloud(){
+  state.cloud=false;
   try{
-    const r=await fetch(API+'/ping',{cache:'no-store'});
-    if(r.ok){const j=await r.json();state.cloud=!!j.ok;}
+    if(location.protocol!=='https:'&&/^https?:/.test(location.protocol)){
+      const ctrl=new AbortController();
+      const tid=setTimeout(()=>{try{ctrl.abort();}catch(e){}},1600);
+      const r=await fetch(API+'/ping',{cache:'no-store',signal:ctrl.signal});
+      clearTimeout(tid);
+      if(r.ok){const j=await r.json();state.cloud=!!j.ok;}
+    }
   }catch(e){state.cloud=false;}
   renderVoiceGrid();
+  updateStatus();
   if(state.cloud)prefetchPage();
-  const el=$('#cloudStatus');
-  if(state.cloud){
-    el.className='status on';
-    el.innerHTML='✅ <b>神经音色已连接</b> · 8 种真实声线可用<br><span style="opacity:.75">双击「启动朗读服务.bat」可保持服务运行</span>';
-  }else{
-    el.className='status off';
-    el.innerHTML='🎧 <b>线上体验版 · 系统语音朗读</b><br><span style="opacity:.85">线上为精简体验，朗读使用浏览器自带语音；完整 8 种神经音色需在本地运行桌面版。</span>';
-  }
+  updatePlayer();
+}
+
+/* ---------------- 语音引擎：本地神经语音 / 系统语音双通道 ---------------- */
+let SYS_MAP={},SYS_POOL=[],speakSeq=0,endTimer=null,speechInited=false,audioEl=null,soundWarned=false;
+
+function readVoices(){
+  if(!('speechSynthesis' in window))return [];
+  let all=[];
+  try{all=speechSynthesis.getVoices()||[];}catch(e){}
+  if(!all.length)return [];
+  const zh=all.filter(v=>/^(zh|cmn)/i.test(v.lang||'')||/(chinese|中文|普通话|粤语|國語|mandarin)/i.test((v.name||'')+' '+(v.voiceURI||'')));
+  return zh.length?zh:all;
+}
+function voiceGender(v){
+  const s=((v.name||'')+' '+(v.voiceURI||'')).toLowerCase();
+  if(/(male|man|boy|男|伟|强|刚|涛|磊|军|云希|云扬|云夏|kangkang|yunxi|yunyang|yunxia|li-?mu|bo-?qin|liang|reed|rocko|grandpa)/.test(s))return 'm';
+  if(/(female|woman|girl|女|婷|美|佳|舒|怡|慧|芳|丽|娜|雅|萍|萱|晓|小艺|mei|ting|yu-?shu|sin-?ji|huihui|yaoyao|xiao|shushu|hanhan|shelley|sandy|lili|zhiyu|grandma)/.test(s))return 'f';
+  return '';
+}
+function buildSysMap(){
+  SYS_POOL=readVoices();SYS_MAP={};
+  if(!SYS_POOL.length)return;
+  const used=new Set();
+  const pick=(pred,allowUsed)=>{
+    for(const v of SYS_POOL){
+      const k=v.voiceURI||v.name;
+      if(!allowUsed&&used.has(k))continue;
+      if(pred(v)){used.add(k);return v;}
+    }
+    return null;
+  };
+  const hk=v=>/hk|粤|cantonese|wanlung|sin-?ji/i.test((v.lang||'')+' '+(v.name||''));
+  const cn=v=>/cn|cmn|mandarin|中文|普通话/i.test((v.lang||'')+' '+(v.name||'')+' '+(v.voiceURI||''));
+  const f=v=>voiceGender(v)==='f',m=v=>voiceGender(v)==='m';
+  const want={
+    wenrou:v=>cn(v)&&f(v),
+    dongbei:v=>cn(v)&&f(v),
+    yujie:v=>cn(v)&&f(v),
+    keai:v=>cn(v)&&f(v),
+    yueyu:hk,
+    zhengtai:v=>cn(v)&&m(v),
+    cixing:v=>cn(v)&&m(v),
+    huoli:v=>cn(v)&&m(v)
+  };
+  // ① 先保证 8 个预设拿到互不相同的声线
+  Object.keys(want).forEach(id=>{const v=pick(want[id],false);if(v)SYS_MAP[id]=v;});
+  // ② 声线不够时，优先复用同性别声线（靠音调/语速区分），而不是硬塞异性声音
+  Object.keys(want).forEach(id=>{
+    if(SYS_MAP[id])return;
+    const v=pick(want[id],true)||pick(cn,true)||pick(()=>true,true);
+    if(v)SYS_MAP[id]=v;
+  });
+  VOICES.forEach(v=>{if(!SYS_MAP[v.id])SYS_MAP[v.id]=SYS_POOL[0];});
+}
+function sysVoiceFor(id){
+  const v=SYS_MAP[id];
+  if(v)return v;
+  const pool=readVoices();
+  return pool[0]||null;
+}
+function sysVoiceName(id){
+  const v=SYS_MAP[id];
+  if(!v)return '';
+  return (v.name||'')
+    .replace(/Microsoft\s*/ig,'')
+    .replace(/\s*\((natural|online)\)/ig,'')
+    .replace(/\s*-\s*(chinese|mandarin).*$/ig,'')
+    .replace(/\bonline\b/ig,'')
+    .replace(/\s{2,}/g,' ')
+    .replace(/\s*\(.*?\)\s*/g,' ')
+    .trim();
+}
+function refreshSysVoices(){
+  buildSysMap();
+  renderVoiceGrid();
+  updateStatus();
   updatePlayer();
 }
 
 function stopAudioOnly(){
+  if(audioEl){try{audioEl.onended=null;audioEl.onerror=null;audioEl.pause();audioEl.removeAttribute('src');if(audioEl.load)audioEl.load();}catch(e){}}
   const a=document.getElementById('ttsAudio');
-  if(a){try{a.pause();}catch(e){}a.onended=null;a.onerror=null;a.src='';}
+  if(a&&a!==audioEl){try{a.onended=null;a.onerror=null;a.pause();a.src='';}catch(e){}}
 }
 
 function renderVoiceGrid(){
   const box=$('#voiceGrid');if(!box)return;
-  box.innerHTML=VOICES.map(v=>'<div class="voice'+(v.id===state.voice?' on':'')+'" data-v="'+v.id+'"><span class="em">'+v.em+'</span><div class="nm">'+v.name+'</div><div class="ds">'+(state.cloud?v.real+' · '+v.desc:v.desc)+'</div></div>').join('');
+  box.innerHTML=VOICES.map(v=>{
+    const sn=sysVoiceName(v.id);
+    const ds=state.cloud?v.real+' · '+v.desc:(sn?sn+' · '+v.desc:v.desc);
+    return '<div class="voice'+(v.id===state.voice?' on':'')+'" data-v="'+v.id+'"><span class="em">'+v.em+'</span><div class="nm">'+v.name+'</div><div class="ds">'+ds+'</div></div>';
+  }).join('');
   box.querySelectorAll('.voice').forEach(el=>el.onclick=()=>{
     const v=VOICES.find(x=>x.id===el.dataset.v);
+    if(!v)return;
     state.voice=v.id;state.pitch=v.pitch;state.rate=v.rate;state.voiceURI='';
     saveCfg();syncCfgUI();renderVoiceGrid();schedulePrefetch();
-    toast(state.cloud?'已切换 · '+v.name+'（'+v.real+'）':'已切换 · '+v.name);
+    const sn=sysVoiceName(v.id);
+    toast(state.cloud?'已切换 · '+v.name+'（'+v.real+'）':'已切换 · '+v.name+(sn?'（'+sn+'）':''));
   });
 }
 
-function pickVoice(){
-  const vs=speechSynthesis.getVoices();
-  if(state.voiceURI){const v=vs.find(x=>x.voiceURI===state.voiceURI);if(v)return v;}
-  return vs.find(v=>/zh[-_]?CN/i.test(v.lang))||vs.find(v=>/zh/i.test(v.lang))||null;
+function updateStatus(){
+  const el=$('#cloudStatus');if(!el)return;
+  if(state.cloud){
+    el.className='status on';
+    el.innerHTML='✅ <b>神经音色已连接</b> · 8 种真实声线可用<br><span style="opacity:.75">双击「启动朗读服务.bat」可保持服务运行</span>';
+    return;
+  }
+  el.className='status off';
+  if(IS_TOUCH){
+    el.innerHTML='📱 <b>移动端 · 系统语音模式</b><br><span style="opacity:.85">已识别 <b>'+(SYS_POOL.length||'—')+'</b> 个系统中文声线，8 个预设会映射到不同声线'
+      +(IS_IOS?'。<br>iPhone 请关闭机身左侧<b>静音键</b>，否则系统语音无声':'')
+      +'。<br>想听完整 8 种神经音色，请在电脑上打开本地版。</span>';
+  }else{
+    el.innerHTML='⚠️ <b>未检测到本地语音服务</b><br><span style="opacity:.85">双击目录里的「启动朗读服务.bat」并刷新，即可使用 8 种神经音色。当前使用系统语音（已映射 '+(SYS_POOL.length||'—')+' 个声线）。</span>';
+  }
 }
 
 function renderTabs(){
@@ -300,6 +438,18 @@ function renderTabs(){
     stop(true);state.tab=i;state.page=1;state.idx=-1;
     renderTabs();render();updatePlayer();
   });
+  centerActiveTab();
+}
+
+function centerActiveTab(){
+  const box=$('#tabs');if(!box)return;
+  const act=box.querySelector('.tab.active');if(!act)return;
+  if(!box.scrollWidth||box.scrollWidth<=box.clientWidth+2)return;
+  const br=box.getBoundingClientRect(),ar=act.getBoundingClientRect();
+  if(ar.left<br.left+6||ar.right>br.right-6){
+    const left=box.scrollLeft+(ar.left-br.left)-(br.width-ar.width)/2;
+    box.scrollTo({left:Math.max(0,left),behavior:'smooth'});
+  }
 }
 
 function render(){
@@ -417,43 +567,104 @@ function prefetchPage(){
 }
 
 function speakText(text,onEnd){
-  speechSynthesis.cancel();
+  text=String(text==null?'':text).trim();
+  if(!text)return;
+  const token=++speakSeq;
+  clearTimeout(endTimer);
+  if(state.cloud)playLocalAudio(text,token,onEnd);
+  else playSystemVoice(text,token,onEnd);
+}
+
+function playLocalAudio(text,token,onEnd){
+  try{speechSynthesis.cancel();}catch(e){}
   stopAudioOnly();
-  if(state.cloud){
-    const url=buildAudioUrl(text);
-    $('#nowText').textContent='🔄 语音生成中…';
-    let a=document.getElementById('ttsAudio');
-    if(!a){a=document.createElement('audio');a.id='ttsAudio';a.preload='auto';document.body.appendChild(a);}
-    let retried=false;
-    a.onended=()=>{if(onEnd)onEnd();};
-    a.onerror=()=>{
-      if(retried)return;retried=true;
-      state.cloud=false;renderVoiceGrid();
-      const el=$('#cloudStatus');if(el){el.className='status off';el.textContent='⚠️ 语音服务连接失败，已切换本地语音';}
-      speakText(text,onEnd);
-    };
-    a.src=url;
-    const p=a.play();if(p&&p.then)p.then(()=>updatePlayer()).catch(()=>a.onerror());else updatePlayer();
-  }else{
-    const u=new SpeechSynthesisUtterance(text);
-    const v=pickVoice();if(v)u.voice=v;
-    u.pitch=state.pitch;u.rate=state.rate;u.volume=1;
-    u.onend=()=>{if(onEnd)onEnd();};u.onerror=()=>{if(onEnd)onEnd();};
-    updatePlayer();
-    speechSynthesis.speak(u);
+  if(!audioEl){
+    audioEl=document.createElement('audio');
+    audioEl.id='ttsAudio';audioEl.preload='auto';
+    audioEl.setAttribute('playsinline','');
+    audioEl.setAttribute('webkit-playsinline','');
+    document.body.appendChild(audioEl);
   }
+  const a=audioEl;
+  a.onended=null;a.onerror=null;
+  a.onended=()=>{if(token===speakSeq&&onEnd)onEnd();};
+  let retried=false;
+  a.onerror=()=>{
+    if(token!==speakSeq)return;
+    if(retried){if(onEnd)onEnd();return;}
+    retried=true;
+    state.cloud=false;
+    renderVoiceGrid();updateStatus();updatePlayer();
+    toast('语音服务中断 · 已切到系统语音');
+    speakText(text,onEnd);
+  };
+  $('#nowText').textContent='🔄 语音生成中…';
+  a.src=buildAudioUrl(text);
+  const pr=a.play();
+  if(pr&&pr.catch)pr.catch(()=>{});
+  const est=Math.max(7000,text.length*330/clampNum(state.rate,.5,2)+5000);
+  endTimer=setTimeout(function check(){
+    if(token!==speakSeq)return;
+    if(a.ended)return;
+    if(a.currentTime>0.15||!a.paused){endTimer=setTimeout(check,4500);return;}
+    if(a.onerror)a.onerror();
+  },est);
+  updatePlayer();
+}
+
+function playSystemVoice(text,token,onEnd){
+  if(!('speechSynthesis' in window)){
+    toast('当前浏览器不支持语音朗读');
+    if(onEnd)onEnd();
+    return;
+  }
+  stopAudioOnly();
+  const synth=window.speechSynthesis;
+  const u=new SpeechSynthesisUtterance(text.length>400?text.slice(0,400):text);
+  const v=sysVoiceFor(state.voice);
+  if(v){
+    try{u.voice=v;u.lang=v.lang||'zh-CN';}
+    catch(e){try{u.lang=v.lang||'zh-CN';}catch(_){}}
+  }else{u.lang='zh-CN';}
+  u.pitch=clampNum(state.pitch,.3,1.8);
+  u.rate=clampNum(state.rate,.5,2);
+  u.volume=1;
+  let done=false;
+  const finish=()=>{if(done||token!==speakSeq)return;done=true;clearTimeout(endTimer);if(onEnd)onEnd();};
+  u.onend=finish;u.onerror=finish;
+  // iOS Safari：cancel() 与 speak() 同帧执行会静音，必须错开；首次朗读保持在手势栈内同步触发
+  const busy=speechInited||synth.speaking||synth.pending;
+  if(busy){try{synth.cancel();}catch(e){}}
+  const fire=()=>{
+    if(token!==speakSeq)return;
+    try{synth.speak(u);speechInited=true;}catch(e){finish();}
+  };
+  if(busy&&IS_IOS)setTimeout(fire,90);else fire();
+  // 一些手机 WebView 里系统语音会“静默失败”，给一次明确提示，避免以为功能坏了
+  setTimeout(function(){
+    if(token!==speakSeq||done)return;
+    if(synth.speaking||synth.pending||soundWarned)return;
+    soundWarned=true;
+    toast(IS_IOS?'没有声音？请关掉 iPhone 左侧静音键再试':'没有声音？请检查媒体音量，或用 Chrome / Safari 打开');
+  },1500);
+  const est=Math.max(6500,text.length*340/clampNum(state.rate,.5,2)+4500);
+  endTimer=setTimeout(function check(){
+    if(token!==speakSeq)return;
+    if(synth.speaking||synth.pending){endTimer=setTimeout(check,Math.min(est,8000));return;}
+    finish();
+  },est);
+  updatePlayer();
 }
 
 function speakAt(i,cont){
   if(i<0||i>=state.list.length)return;
-  speechSynthesis.cancel();
   state.idx=i;state.cont=!!cont;state.playing=true;
   highlight();updatePlayer();
   const it=state.list[i];
   const text=it.q?(it.q+'，'+it.a):it.a;
   speakText(text,()=>{
     if(!state.playing)return;
-    if(state.auto&&state.cont){setTimeout(()=>next(),state.gap);}
+    if(state.auto&&state.cont){clearTimeout(endTimer);endTimer=setTimeout(next,state.gap);}
     else{state.playing=false;updatePlayer();}
   });
 }
@@ -474,7 +685,8 @@ function updatePlayer(){
   $('#bar').style.width=len&&i>=0?((i+1)/len*100)+'%':'0%';
   $('#posText').textContent=(i>=0?i+1:0)+' / '+len;
   const v=VOICES.find(x=>x.id===state.voice);
-  $('#voiceTag').textContent=(state.cloud?'🤖 ':'🔈 ')+(v?v.name:'自然')+' · '+state.rate.toFixed(2)+'×';
+  const sn=state.cloud?'':sysVoiceName(state.voice);
+  $('#voiceTag').textContent=(state.cloud?'🤖 ':'🔈 ')+(v?v.name:'自然')+(sn?'·'+sn:'')+' · '+state.rate.toFixed(2)+'×';
   $('#toggleBtn').textContent=state.playing?'⏸️':'▶️';
   $('#seqBtn').textContent=state.playing&&state.cont?'⏸️ 暂停朗读':'▶️ 依次朗读';
 }
@@ -486,20 +698,32 @@ function next(){
 }
 function prev(){speakAt(Math.max(0,state.idx-1),state.cont);}
 function stop(silent){
+  speakSeq++;clearTimeout(endTimer);
   stopAudioOnly();
-  speechSynthesis.cancel();state.playing=false;
+  try{speechSynthesis.cancel();}catch(e){}
+  state.playing=false;
   if(!silent){state.idx=-1;highlight();updatePlayer();}
   else updatePlayer();
 }
 function toggle(){
-  if(!state.playing){
-    if(state.idx<0)speakAt(0,true);
-    else{const a=document.getElementById('ttsAudio');if(state.cloud&&a&&a.paused)a.play().catch(()=>{});else speechSynthesis.resume();state.playing=true;updatePlayer();}
-  }else{
-    const a=document.getElementById('ttsAudio');
-    if(state.cloud&&a&&!a.paused)a.pause();else speechSynthesis.pause();
+  if(state.playing){
+    if(state.cloud){if(audioEl&&!audioEl.paused)audioEl.pause();}
+    else{try{speechSynthesis.pause();}catch(e){}}
     state.playing=false;updatePlayer();
+    return;
   }
+  if(state.idx<0){speakAt(0,true);return;}
+  if(state.cloud){
+    if(audioEl&&audioEl.src&&audioEl.paused){
+      audioEl.play().then(()=>{state.playing=true;updatePlayer();}).catch(()=>speakAt(state.idx,state.cont));
+      return;
+    }
+  }else if('speechSynthesis' in window&&speechSynthesis.paused){
+    try{speechSynthesis.resume();}catch(e){}
+    state.playing=true;updatePlayer();
+    return;
+  }
+  speakAt(state.idx,state.cont);
 }
 function startSeq(){
   // 已在连续模式：播放中则暂停，暂停中则继续
@@ -518,20 +742,46 @@ function syncCfgUI(){
   updatePlayer();
 }
 
+function openPanel(){
+  $('#panel').classList.add('open');
+  $('#mask').classList.add('show');
+  document.body.classList.add('lock');
+}
+function closePanel(){
+  $('#panel').classList.remove('open');
+  $('#mask').classList.remove('show');
+  document.body.classList.remove('lock');
+}
+
 function init(){
   loadCfg();loadFavs();shuffleAll();cleanFavs();
-  renderTabs();render();syncCfgUI();renderVoiceGrid();
+  renderTabs();render();
+  buildSysMap();syncCfgUI();renderVoiceGrid();
 
+  // 移动端语音列表是异步返回的，首次读取常为空：多时机刷新映射
+  if('speechSynthesis' in window){
+    try{speechSynthesis.onvoiceschanged=refreshSysVoices;}catch(e){}
+    refreshSysVoices();
+    setTimeout(refreshSysVoices,280);
+    setTimeout(refreshSysVoices,1100);
+    setTimeout(refreshSysVoices,2200);
+  }
   detectCloud();
   $('#rate').oninput=e=>{state.rate=+e.target.value;$('#rateVal').textContent=state.rate.toFixed(2)+'×';saveCfg();updatePlayer();schedulePrefetch();};
   $('#pitch').oninput=e=>{state.pitch=+e.target.value;$('#pitchVal').textContent=state.pitch.toFixed(2);saveCfg();schedulePrefetch();};
   $('#gap').oninput=e=>{state.gap=+e.target.value;$('#gapVal').textContent=state.gap+'ms';saveCfg();};
-  $('#loopSw').onclick=e=>{state.loop=!state.loop;e.target.classList.toggle('on',state.loop);saveCfg();toast(state.loop?'循环已开':'循环已关');};
-  $('#autoSw').onclick=e=>{state.auto=!state.auto;e.target.classList.toggle('on',state.auto);saveCfg();toast(state.auto?'自动连读已开':'自动连读已关');};
-  $('#tryBtn').onclick=()=>{const v=VOICES.find(x=>x.id===state.voice);speakText('你好呀，认识你真开心，希望我们以后都能好好相处。');toast('正在试听 · '+v.name+(state.cloud?'（'+v.real+'）':''));};
+  $('#loopSw').onclick=e=>{state.loop=!state.loop;e.currentTarget.classList.toggle('on',state.loop);saveCfg();toast(state.loop?'循环已开':'循环已关');};
+  $('#autoSw').onclick=e=>{state.auto=!state.auto;e.currentTarget.classList.toggle('on',state.auto);saveCfg();toast(state.auto?'自动连读已开':'自动连读已关');};
+  $('#tryBtn').onclick=()=>{
+    const v=VOICES.find(x=>x.id===state.voice);
+    const sn=sysVoiceName(state.voice);
+    speakText('你好呀，认识你真开心，希望我们以后都能好好相处。');
+    toast('正在试听 · '+v.name+(state.cloud?'（'+v.real+'）':(sn?'（'+sn+'）':'')));
+  };
 
-  $('#cfgBtn').onclick=()=>{$('#panel').classList.add('open');$('#mask').classList.add('show');};
-  $('#mask').onclick=()=>{$('#panel').classList.remove('open');$('#mask').classList.remove('show');};
+  $('#cfgBtn').onclick=openPanel;
+  $('#panelClose').onclick=closePanel;
+  $('#mask').onclick=closePanel;
   $('#seqBtn').onclick=startSeq;
   $('#toggleBtn').onclick=toggle;
   $('#prevBtn').onclick=prev;
@@ -543,7 +793,14 @@ function init(){
     if(e.code==='Space'){e.preventDefault();toggle();}
     else if(e.code==='ArrowRight'){e.preventDefault();next();}
     else if(e.code==='ArrowLeft'){e.preventDefault();prev();}
-    else if(e.code==='Escape'){$('#panel').classList.remove('open');$('#mask').classList.remove('show');stop();}
+    else if(e.code==='Escape'){closePanel();stop();}
+  });
+
+  // 手机切后台/锁屏后系统语音会被挂起，回来时恢复
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden&&state.playing&&!state.cloud&&'speechSynthesis' in window){
+      try{speechSynthesis.resume();}catch(e){}
+    }
   });
 
   // 粒子背景
@@ -569,8 +826,15 @@ function init(){
     requestAnimationFrame(draw);
   }
   draw();
-  // Chrome 长时间朗读保活
-  setInterval(()=>{if(!state.cloud&&state.playing&&!speechSynthesis.paused&&speechSynthesis.speaking){speechSynthesis.pause();speechSynthesis.resume();}},9000);
+  // 桌面 Chrome 长时间朗读保活（移动端会打断系统语音，不启用）
+  if(!IS_TOUCH){
+    setInterval(()=>{
+      if(!state.cloud&&state.playing&&'speechSynthesis' in window&&!speechSynthesis.paused&&speechSynthesis.speaking){
+        try{speechSynthesis.pause();speechSynthesis.resume();}catch(e){}
+      }
+    },9000);
+  }
+  addEventListener('resize',()=>{setTimeout(centerActiveTab,120);});
 }
 init();
 })();
