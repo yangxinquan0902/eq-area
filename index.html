@@ -254,12 +254,12 @@ select option{background:#14201a}
 
   <div class="sec">
     <h3>精细调节</h3>
-    <div class="row"><span>语速</span><b id="rateVal">1.00×</b></div>
-    <input type="range" id="rate" min="0.5" max="1.8" step="0.05" value="1">
+    <div class="row"><span>语速</span><b id="rateVal">1.20×</b></div>
+    <input type="range" id="rate" min="0.5" max="1.8" step="0.05" value="1.2">
     <div class="row"><span>音调</span><b id="pitchVal">1.00</b></div>
     <input type="range" id="pitch" min="0.4" max="2" step="0.05" value="1">
-    <div class="row"><span>条间停顿</span><b id="gapVal">800ms</b></div>
-    <input type="range" id="gap" min="0" max="2000" step="100" value="800">
+    <div class="row"><span>条间停顿</span><b id="gapVal">250ms</b></div>
+    <input type="range" id="gap" min="0" max="2000" step="50" value="250">
   </div>
 
   <div class="sec">
@@ -319,8 +319,17 @@ const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==
 const IS_ANDROID=/Android/i.test(navigator.userAgent);
 const IS_TOUCH=/(Android|iPhone|iPad|iPod|Mobile|HarmonyOS|MicroMessenger)/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));
 const clampNum=(n,a,b)=>Math.min(b,Math.max(a,n));
-const state={tab:0,page:1,list:[],idx:-1,playing:false,cont:true,voice:'wenrou',pitch:1,rate:1,voiceURI:'',loop:false,gap:800,auto:true,cloud:false,engine:'',favs:{}};
+const state={tab:0,page:1,list:[],idx:-1,playing:false,cont:true,voice:'wenrou',pitch:1,rate:1.2,voiceURI:'',loop:false,gap:250,auto:true,cloud:false,engine:'',favs:{}};
 const SAVE='eq_lab_cfg_v3';
+// 旧配置会覆盖新默认值，这里做一次性迁移：旧停顿 800→250ms；旧默认语速 1→1.2×（用户手动调过的值保留）
+try{
+  const _c=JSON.parse(localStorage.getItem(SAVE));
+  if(_c){let _ch=false;
+    if(_c.gap>=800){_c.gap=250;_ch=true;}
+    if(typeof _c.rate==='number'&&Math.abs(_c.rate-1)<0.001){_c.rate=1.2;_ch=true;}
+    if(_ch)localStorage.setItem(SAVE,JSON.stringify(_c));
+  }
+}catch(e){}
 const FAVKEY='eq_lab_favs_v1';
 let toastTimer,ALL_ITEMS=[];
 
@@ -759,7 +768,7 @@ function playLocalAudio(text,token,onEnd){
   endTimer=setTimeout(function check(){
     if(token!==speakSeq)return;
     if(a.ended)return;
-    if(a.currentTime>0.15||!a.paused){endTimer=setTimeout(check,4500);return;}
+    if(a.currentTime>0.15||!a.paused){endTimer=setTimeout(check,600);return;}
     if(a.onerror)a.onerror();
   },est);
   updatePlayer();
@@ -824,14 +833,20 @@ function playSystemVoice(text,token,onEnd){
     if(delay)setTimeout(go,delay);else go();
   };
 
-  const busy=speechInited||synth.speaking||synth.pending;
+  // 关键：只有真的有语音在播/排队时才需要 cancel。
+  // 旧代码把 speechInited 也算进 busy，导致每次点击都 cancel+延时 120ms，
+  // 脱离用户手势栈，移动端浏览器拒播/延迟播 → 点一下要等约 2 秒。
+  const busy=synth.speaking||synth.pending;
   if(busy){try{synth.cancel();}catch(e){}}
-  // 安卓 Chrome 与 iOS 一样：cancel() 后同帧 speak() 会静默，必须错开
-  // 但首次点击要留在手势栈内同步触发，否则手机浏览器拒播
-  speakNow(!SYS_VOICE_BUG,busy?120:0);
+  // 首次点击同步播放，留在手势栈内；仅 cancel 后错开一小段时间（缩短到 16ms）
+  speakNow(!SYS_VOICE_BUG,busy?16:0);
 
+  // speak() 在某些设备上要等引擎就绪，onstart 可能晚到几百毫秒。
+  // 用短轮询盯住 onstart / synth.speaking，一旦确认出声就取消所有探测，避免误判成静音而重播。
   const probe=()=>{
     if(token!==speakSeq||done||started)return;
+    // 已经排上队或正在播：延长观察，不要误伤
+    if(synth.speaking||synth.pending){probeTimer=setTimeout(probe,120);return;}
     attempt++;
     // ① 指定了声线却不出声：把这根声线标记为不可用并自动换下一根（用户无感）
     if(attempt===1&&lastHadVoice){
@@ -839,33 +854,33 @@ function playSystemVoice(text,token,onEnd){
       if(bad){DEAD[vkey(bad)]=1;saveDead();}
       buildSysMap();renderVoiceGrid();updateStatus();
       if(SYS_POOL.length&&!SYS_VOICE_BUG){
-        speakNow(true,170);
+        speakNow(true,60);
       }else{
         SYS_VOICE_BUG=true;
-        speakNow(false,170);
+        speakNow(false,60);
       }
-      probeTimer=setTimeout(probe,1800);
+      probeTimer=setTimeout(probe,700);
       return;
     }
     // ② 仍然没动静 → 清队列后不指定声线再试一次
     if(attempt<=2){
       SYS_VOICE_BUG=true;
       try{synth.cancel();}catch(e){}
-      speakNow(false,240);
-      probeTimer=setTimeout(probe,1900);
+      speakNow(false,80);
+      probeTimer=setTimeout(probe,800);
       return;
     }
     // ③ 彻底静默：给出可操作提示并放行队列，避免流程卡死
     if(!soundWarned){soundWarned=true;toast(silentHint());}
     finish();
   };
-  probeTimer=setTimeout(probe,1700);
+  probeTimer=setTimeout(probe,600);
 
   const est=Math.max(6500,text.length*340/clampNum(state.rate,.5,2)+4500);
   endTimer=setTimeout(function check(){
     if(token!==speakSeq||done)return;
-    if(!started){endTimer=setTimeout(check,1500);return;}
-    if(synth.speaking||synth.pending){endTimer=setTimeout(check,Math.min(est,8000));return;}
+    if(!started){endTimer=setTimeout(check,300);return;}
+    if(synth.speaking||synth.pending){endTimer=setTimeout(check,Math.min(est,600));return;}
     finish();
   },est);
   updatePlayer();
