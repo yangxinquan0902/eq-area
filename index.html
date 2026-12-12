@@ -98,11 +98,14 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;ma
 /* 「你回：」与「对象发：」：整行绿色实色字，不加底色不加竖线 */
 .answer.hl{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#6cc79b}
 .answer.hl .you{display:inline;color:#6cc79b;font-weight:900;margin-right:1px;letter-spacing:.6px}
-.card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:20px;padding-right:46px;position:relative;z-index:1}
-.mini{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:#9fb6aa;border-radius:11px;padding:9px 0;flex:1 1 0;min-width:0;justify-content:center;font-size:13px;font-weight:700;letter-spacing:.2px;cursor:pointer;
-  transition:all .26s var(--ease);display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
-.mini:hover{color:#e6f5ec;border-color:rgba(108,199,155,.45);background:rgba(108,199,155,.14);transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 22px -16px rgba(63,143,109,.9)}
-.mini:active{transform:translateY(0) scale(.97)}
+.card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px;padding-right:58px;position:relative;z-index:1}
+.mini{border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.045);color:#9fb6aa;border-radius:10px;padding:6px 0;flex:1 1 0;min-width:0;max-width:134px;justify-content:center;font-size:12.5px;font-weight:700;letter-spacing:.2px;cursor:pointer;
+  transition:background .24s var(--ease),color .24s var(--ease),border-color .24s var(--ease),box-shadow .24s var(--ease);display:inline-flex;align-items:center;gap:6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.mini:hover{color:#e6f5ec;border-color:rgba(108,199,155,.45);background:rgba(108,199,155,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 10px 22px -16px rgba(63,143,109,.9)}
+/* 聚焦/点按都不改变按钮尺寸，用内描边表示状态 */
+.mini:active{background:rgba(108,199,155,.2);color:#eaf7ef}
+.mini:focus{outline:none}
+.mini:focus-visible{outline:none;border-color:rgba(108,199,155,.75);box-shadow:inset 0 0 0 1.5px rgba(108,199,155,.75)}
 .mini.play{color:#8fd6b3;border-color:rgba(108,199,155,.28);background:rgba(108,199,155,.075)}
 .mini.fav{color:#e8c463;border-color:rgba(232,196,99,.24);background:rgba(232,196,99,.06)}
 .mini.fav:hover{color:#ffe08a;border-color:rgba(232,196,99,.5);background:rgba(232,196,99,.14)}
@@ -115,11 +118,11 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;ma
 .pager button:disabled{opacity:.3;cursor:not-allowed}
 .pager .dots{color:var(--dim);padding:0 2px}
 .pager .pinfo2{color:var(--dim);font-size:11.5px;margin-left:12px;letter-spacing:.3px}
-.wavebars{display:none;align-items:flex-end;gap:3px;height:18px;margin-left:auto}
+.wavebars{display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);align-items:flex-end;gap:3px;height:22px;margin:0}
 .card.playing .wavebars{display:flex}
-.wavebars i{width:3px;background:linear-gradient(var(--c2),var(--c1));border-radius:2px;animation:bar .6s ease-in-out infinite alternate;box-shadow:0 0 8px rgba(108,199,155,.6)}
+.wavebars i{width:3px;height:12px;background:linear-gradient(var(--c2),var(--c1));border-radius:2px;animation:bar .6s ease-in-out infinite alternate;box-shadow:0 0 8px rgba(108,199,155,.6)}
 .wavebars i:nth-child(2){animation-delay:.15s}.wavebars i:nth-child(3){animation-delay:.3s}.wavebars i:nth-child(4){animation-delay:.45s}.wavebars i:nth-child(5){animation-delay:.1s}
-@keyframes bar{from{height:4px}to{height:18px}}
+@keyframes bar{from{height:6px}to{height:22px}}
 .player{position:fixed;left:0;right:0;bottom:0;width:100%;background:linear-gradient(180deg,rgba(11,21,18,.86),rgba(8,16,13,.97));backdrop-filter:blur(26px) saturate(140%);border-top:1px solid rgba(158,210,180,.16);
   padding:10px max(26px,calc((100% - 1240px)/2 + 26px)) 11px;display:flex;align-items:center;gap:12px;z-index:20;
   box-shadow:0 -1px 0 rgba(255,255,255,.04) inset,0 -26px 60px -22px rgba(0,0,0,.95)}
@@ -222,8 +225,8 @@ select option{background:#14201a}
  .scene{font-size:14px;padding-right:38px;margin-bottom:9px}
  .answer{font-size:15.5px;line-height:1.66}
  .card.rt .answer{font-size:16.5px}
- .card-actions{gap:10px;margin-top:16px;padding-right:36px}
- .mini{padding:9px 0;flex:1 1 0;min-width:0;font-size:12.5px}
+ .card-actions{gap:10px;margin-top:15px;padding-right:46px}
+ .mini{padding:6px 0;flex:1 1 0;min-width:0;max-width:none;font-size:12px}
  .player{gap:9px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));bottom:0;border-radius:0}
  .pbtn{width:33px;height:33px;border-radius:11px;font-size:13px}.pbtn.main{width:41px;height:41px;border-radius:13px;font-size:16px}
  .pinfo .now{font-size:12.5px;line-height:1.4;height:2.8em}
