@@ -153,8 +153,8 @@ header{display:flex;align-items:center;justify-content:space-between;gap:20px;ma
 .phead{position:sticky;top:0;z-index:3;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin:0 -24px 22px;padding:24px 24px 16px;
   background:linear-gradient(180deg,#14241d,#111e18);border-bottom:1px solid rgba(255,255,255,.06);box-shadow:0 12px 26px -18px rgba(3,8,6,.9)}
 .ptitle{min-width:0}
-.pclose{flex:none;width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#fff;font-size:15px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:all .28s var(--ease)}
-.pclose:hover,.pclose:active{background:rgba(63,143,109,.25);border-color:rgba(108,199,155,.55);transform:rotate(90deg)}
+.pclose{flex:none;width:46px;height:46px;border-radius:14px;border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:600;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.2);transition:all .28s var(--ease)}
+.pclose:hover,.pclose:active{background:rgba(63,143,109,.38);border-color:rgba(143,224,184,.85);transform:rotate(90deg)}
 body.lock{overflow:hidden}
 .sec{margin-bottom:26px}
 .sec h3{font-size:11.5px;color:var(--dim);letter-spacing:2.2px;margin-bottom:13px;text-transform:uppercase;display:flex;align-items:center;gap:8px;font-weight:800}
@@ -575,7 +575,8 @@ function renderVoiceGrid(){
   box.querySelectorAll('.voice').forEach(el=>el.onclick=()=>{
     const v=VOICES.find(x=>x.id===el.dataset.v);
     if(!v)return;
-    state.voice=v.id;state.pitch=v.pitch;state.rate=v.rate;state.voiceURI='';
+    // 切换音色时保留用户当前设置的语速和音调
+    state.voice=v.id;state.voiceURI='';
     saveCfg();syncCfgUI();renderVoiceGrid();schedulePrefetch();
     const sn=sysVoiceName(v.id);
     toast(state.cloud?'已切换 · '+v.name+'（'+v.real+'）':'已切换 · '+v.name+(sn?'（'+sn+'）':''));
@@ -871,7 +872,8 @@ function playSystemVoice(text,token,onEnd){
   const synth=window.speechSynthesis;
   const body=text.length>400?text.slice(0,400):text;
   let done=false,started=false,attempt=0,probeTimer=null;
-  const comp=state.cloud?{p:1,r:1}:sysComp(state.voice);
+  // 音色预设只负责选声线，不覆盖用户设置的语速和音调
+  const comp={p:1,r:1};
 
   const finish=()=>{
     if(done||token!==speakSeq)return;
@@ -888,7 +890,7 @@ function playSystemVoice(text,token,onEnd){
         try{u.voice=v;if(v.lang)u.lang=v.lang;}catch(e){}
       }
     }
-    // 声线不够时由 comp 把音高 / 语速拉开，保证 8 个预设听感不同
+    // 严格使用面板中的语速和音调，不随音色预设变化
     u.pitch=clampNum(state.pitch*comp.p,.3,1.9);
     u.rate=clampNum(state.rate*comp.r,.5,2);
     u.volume=1;
